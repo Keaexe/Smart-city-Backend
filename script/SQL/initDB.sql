@@ -7,7 +7,7 @@ CREATE TABLE category(
 
 DROP TABLE IF EXISTS user CASCADE;
 CREATE TABLE user(
-    id integer KPRIMAR YEY GENERATED ALWAYS AS IDENTITY,
+    id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name varchar,
     score INTEGER,
     password_hash varchar,
