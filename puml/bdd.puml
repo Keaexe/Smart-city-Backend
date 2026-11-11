@@ -10,6 +10,7 @@ entity user {
     --
     pseudo
     score
+    role
     hash_password
     profile_picture
 }
