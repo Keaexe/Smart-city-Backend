@@ -9,7 +9,7 @@ entity user {
     <u>id</u>
     --
     pseudo
-    level
+    score
     hash_password
     profile_picture
 }

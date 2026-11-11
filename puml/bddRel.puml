@@ -8,7 +8,7 @@ entity "user" as user {
     + <color:blue>id</color> : INT [PK]
     --
     pseudo : VARCHAR
-    level : INT
+    score : INT
     hash_password : VARCHAR
     profile_picture : VARCHAR
 }
