@@ -1,5 +1,5 @@
 import jsonwebtoken, { SignOptions, VerifyOptions } from "jsonwebtoken";
-import { envToString } from "./envToString";
+import { envToString } from "./envToString.js";
 
 export type Authentication = {
   id: number,
