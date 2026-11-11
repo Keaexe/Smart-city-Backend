@@ -44,7 +44,7 @@ CREATE TABLE review(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     user integer REFERENCES user(id),
     software integer REFERENCES software(id),
-    stars_sount smallint (report_count <= 5),
+    stars_count smallint (report_count <= 5),
     comment varchar null,
     timestamp timestamp,
     report_count smallint CHECK
