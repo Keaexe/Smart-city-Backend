@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js",
+    "dev": "tsx watch src/server.ts",
     "build": "npx tsc",
-    "start": "npx tsc && node out/index.js"
+    "start": "npx tsc && node out/server.js"
   },
   "repository": {
     "type": "git",
@@ -33,8 +33,9 @@
     "@tsconfig/node24": "^24.0.5",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "nodemon": "^3.1.14",
+    "@types/node": "^26.6.6",
     "prisma": "^6.19.3",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }
