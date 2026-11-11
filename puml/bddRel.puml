@@ -1,0 +1,86 @@
+\' AI GENERATED FROM THE OTHER PUML FILE \'
+@startuml Schéma Relationnel - Smart City
+!theme plain
+hide circle
+skinparam linetype ortho
+
+entity "user" as user {
+    + <color:blue>id</color> : INT [PK]
+    --
+    pseudo : VARCHAR
+    level : INT
+    hash_password : VARCHAR
+    profile_picture : VARCHAR
+}
+
+entity "software" as software {
+    + <color:blue>id</color> : INT [PK]
+    --
+    name : VARCHAR
+    picture : VARCHAR
+    screenshots_1 : VARCHAR
+    screenshots_2 : VARCHAR
+    screenshots_3 : VARCHAR
+    short_description : VARCHAR
+    description : TEXT
+    is_open : BOOLEAN
+    is_validated : BOOLEAN
+    last_modified : TIMESTAMP
+    is_active : BOOLEAN
+    # <color:red>creator_id</color> : INT [FK]
+    # <color:red>parent_software_id</color> : INT [FK]
+}
+
+entity "category" as category {
+    + <color:blue>id</color> : INT [PK]
+    --
+    name : VARCHAR
+    icon : VARCHAR
+}
+
+entity "software_category" as software_category {
+    + # <color:red>software_id</color> : INT [PK, FK]
+    + # <color:red>category_id</color> : INT [PK, FK]
+}
+
+entity "history" as history {
+    + # <color:red>user_id</color> : INT [PK, FK]
+    + # <color:red>software_id</color> : INT [PK, FK]
+    --
+    timestamp : TIMESTAMP
+}
+
+entity "review" as review {
+    + <color:blue>id</color> : INT [PK]
+    --
+    nb_stars : INT
+    comment : TEXT
+    timestamp : TIMESTAMP
+    report_count : INT
+    # <color:red>user_id</color> : INT [FK]
+    # <color:red>software_id</color> : INT [FK]
+}
+
+entity "alternative" as alternative {
+    + # <color:red>closed_software_id</color> : INT [PK, FK]
+    + # <color:red>open_software_id</color> : INT [PK, FK]
+}
+
+' Flèches partant des clés étrangères (FK) vers les clés primaires (id)
+
+software::creator_id --> user::id :FK
+software::parent_software_id --> software::id :FK
+
+software_category::software_id --> software::id :FK
+software_category::category_id --> category::id :FK
+
+history::user_id --> user::id :FK
+history::software_id --> software::id :FK
+
+review::user_id --> user::id :FK
+review::software_id --> software::id :FK
+
+alternative::closed_software_id --> software::id :FK
+alternative::open_software_id --> software::id :FK
+
+@enduml

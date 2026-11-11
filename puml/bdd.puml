@@ -1,0 +1,79 @@
+@startuml BDD - Smart city
+title BDD - Smart city
+!theme plain
+hide circle
+skinparam linetype ortho
+
+'Entities
+entity user {
+    <u>id</u>
+    --
+    pseudo
+    level
+    hash_password
+    profile_picture
+}
+
+entity history {
+    <u>user</u>
+    <u>software</u>
+    --
+    timestamp
+}
+
+entity software {
+    <u>id</u>
+    --
+    name
+    picture
+    screenshots_1
+    screenshots_2
+    screenshots_3
+    short_description
+    description
+    is_open
+    last_modified
+}
+
+entity alternative {
+    <u>closed</u>
+    <u>open</u>
+    --
+}
+
+entity software_category {
+    <u>software</u>
+    <u>category</u>
+    --
+}
+
+entity category {
+    <u>id</u>
+    --
+    name
+    icon
+}
+
+entity review {
+    <u>id</u>
+    --
+    nb_stars
+    comment
+    timestamp
+    report_count
+}
+
+'Notes
+note top of alternative : Only closed sourced can\nhave alternatives and only\nopen can be an alternative
+
+'Relations
+user ||--o{ history
+history }o--|| software
+user ||--o{ review
+review }o--|| software
+category ||--o{ software_category
+software_category }o--|| software
+software }o--|| alternative
+alternative ||--o{ software
+software |o--o{ software
+user ||--o{ software
