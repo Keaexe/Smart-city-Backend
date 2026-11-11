@@ -33,6 +33,7 @@ entity software {
     description
     is_open
     last_modified
+    is_active
 }
 
 entity alternative {
