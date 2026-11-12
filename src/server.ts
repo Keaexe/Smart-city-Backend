@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from 'express';
 
-export const PORT = 3000;
+const PORT = 3000;
 
 const app: Express = express();
 
