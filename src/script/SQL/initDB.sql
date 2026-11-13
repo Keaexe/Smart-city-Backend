@@ -74,9 +74,9 @@ INSERT INTO category (name, icon_path) VALUES
 ('Productivity', '/icons/productivity.png');
 
 -- 2. Insert Users
-INSERT INTO "user" (name, score, password_hash, profile_picture_path) VALUES
-('Alice', 150, 'hashed_pwd_123', '/profiles/alice.jpg'),
-('Bob', 80, 'hashed_pwd_456', NULL);
+INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VALUES
+('Alice', 150, 'user', 'hashed_pwd_123', '/profiles/alice.jpg'),
+('Bob', 80, 'moderator', 'hashed_pwd_456', NULL);
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
