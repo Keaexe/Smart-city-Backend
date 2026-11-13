@@ -5,11 +5,12 @@ CREATE TABLE category(
     icon_path varchar NOT NULL
 );
 
-DROP TABLE IF EXISTS client CASCADE;
-CREATE TABLE client(
+DROP TABLE IF EXISTS "user" CASCADE;
+CREATE TABLE "user"(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name varchar NOT NULL,
     score INTEGER NOT NULL,
+    "role" varchar NOT NULL,
     password_hash varchar NOT NULL,
     profile_picture_path varchar
 );
@@ -27,14 +28,14 @@ CREATE TABLE software(
     long_descrition varchar NOT NULL,
     is_open boolean NOT NULL,
     last_modified timestamp NOT NULL,
-    last_modified_by integer REFERENCES client(id) NOT NULL
+    last_modified_by integer REFERENCES "user"(id) NOT NULL
 );
 
 
 DROP TABLE IF EXISTS history CASCADE;
 CREATE TABLE history(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    client integer references client(id) NOT NULL,
+    "user" integer references "user"(id) NOT NULL,
     software integer references software(id) NOT NULL
 );
 
@@ -42,7 +43,7 @@ CREATE TABLE history(
 DROP TABLE IF EXISTS review CASCADE;
 CREATE TABLE review(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    client integer REFERENCES client(id) NOT NULL,
+    "user" integer REFERENCES "user"(id) NOT NULL,
     software integer REFERENCES software(id) NOT NULL,
     stars_count smallint CHECK (stars_count BETWEEN 0 AND 5) NOT NULL,
     comment varchar NULL,
@@ -73,7 +74,7 @@ INSERT INTO category (name, icon_path) VALUES
 ('Productivity', '/icons/productivity.png');
 
 -- 2. Insert Users
-INSERT INTO client (name, score, password_hash, profile_picture_path) VALUES
+INSERT INTO "user" (name, score, password_hash, profile_picture_path) VALUES
 ('Alice', 150, 'hashed_pwd_123', '/profiles/alice.jpg'),
 ('Bob', 80, 'hashed_pwd_456', NULL);
 
@@ -85,12 +86,12 @@ INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, 
 ('OfficeSuite', '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, CURRENT_TIMESTAMP, 1);
 
 -- 4. Insert History
-INSERT INTO history (client, software) VALUES
+INSERT INTO history ("user", software) VALUES
 (1, 2), -- Alice viewed GIMP
 (2, 1); -- Bob viewed PhotoEdit Pro
 
 -- 5. Insert Reviews
-INSERT INTO review (client, software, stars_count, comment, timestamp, report_count) VALUES
+INSERT INTO review ("user", software, stars_count, comment, timestamp, report_count) VALUES
 (1, 2, 5, 'Amazing free alternative!', CURRENT_TIMESTAMP, 0),
 (2, 1, 2, 'Too expensive.', CURRENT_TIMESTAMP, 1);
 

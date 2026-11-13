@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
-    "initDB": "npx tsx src/script/TS/initDB.ts"
+    "initDB": "npx tsx src/script/TS/initDB.ts",
+    "start": "npx tsc && nodemon out/server.js"
   },
   "repository": {
     "type": "git",
