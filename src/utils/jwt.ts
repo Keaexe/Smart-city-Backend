@@ -1,10 +1,6 @@
 import jsonwebtoken, { SignOptions, VerifyOptions } from "jsonwebtoken";
 import { envToString } from "./envToString.js";
-
-export type Authentication = {
-  id: number,
-  status: "user" | "moderator" | "admin"
-}
+import { Authentication } from "../types/customTypes.js";
 
 const SECRET = envToString("SECRET");
 

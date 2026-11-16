@@ -52,9 +52,9 @@ model software {
   screenshot_2_path                                      String              @db.VarChar
   screenshot_3_path                                      String              @db.VarChar
   short_description                                      String              @db.VarChar
-  long_descrition                                        String              @db.VarChar
+  long_description                                       String              @db.VarChar
   is_open                                                Boolean
-  last_modified                                          DateTime            @db.Timestamp(6)
+  last_modified                                          DateTime            @default(now()) @db.Timestamp(6)
   last_modified_by                                       Int
   alternative_alternative_alternativeTosoftware          alternative[]       @relation("alternative_alternativeTosoftware")
   alternative_alternative_closed_softTosoftware          alternative[]       @relation("alternative_closed_softTosoftware")

@@ -1,5 +1,6 @@
 import { Response, Request } from "express";
 import prisma from "../database/ORM.js";
+import { software as Software } from "../generated/prisma/client.js";
 
 export async function getSoftwareByID(req: Request, res: Response) {
   try {
@@ -17,4 +18,48 @@ export async function getSoftwareByID(req: Request, res: Response) {
     console.error(e);
     res.sendStatus(500);
   }
+}
+
+export async function createSoftware(req: Request, res: Response) {
+  try {
+    if (!req.session) {
+      throw Error("Not identified");
+    }
+    const softwareDraft:Pick<Software, "short_description" | "is_open" | "long_description" | "name" > = req.body;
+    const imagesPath:Pick<Software, "picture_path" | "screenshot_1_path" | "screenshot_2_path" | "screenshot_3_path"> = saveImages();
+    const id = await prisma.software.create({
+      data: { ...softwareDraft, ...imagesPath, last_modified_by: req.session.id },
+      select: {
+        id: true
+      }
+    });
+    res.status(200).json(id);
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+}
+
+export async function updateSoftware(req: Request, res: Response) {
+  try {
+    if (!req.session) {
+      throw Error("Not identified");
+    }
+    const softwareDraft:Partial<Pick<Software, "name" | "long_description" | "short_description" | "is_open">> = req.body;
+    const id = await prisma.software.update({
+      data: { ...softwareDraft, last_modified_by: req.session.id },
+      where: {
+        id: Number(req.params)
+      }
+    });
+    res.status(200).json(id);
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+}
+
+function saveImages():
+    Pick<Software, "picture_path" | "screenshot_1_path" | "screenshot_2_path" | "screenshot_3_path"> {
+  throw Error("Image saving is not implemented yet");
 }
