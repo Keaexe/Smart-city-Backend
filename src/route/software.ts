@@ -1,7 +1,9 @@
 import { Router } from "express";
-import { getSoftwareByID } from "../controller/software";
-import { validator } from "../middleware/validation/software";
+import { getSoftwareByID } from "../controller/software.js";
+import { softwareValidator } from "../middleware/validation.js";
 
 const router = Router();
 
-router.get("/:id", validator.get, getSoftwareByID);
+router.get("/:id", softwareValidator.get, getSoftwareByID);
+
+export default router;

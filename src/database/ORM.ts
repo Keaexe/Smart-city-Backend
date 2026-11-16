@@ -1,8 +1,6 @@
 import 'dotenv/config';
-import { PrismaClient } from '../../generated/prisma/client.ts';
+import { PrismaClient } from '../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
-
-export type ValRequest<T> = Request & { val: T };
 
 const prisma = new PrismaClient({
     adapter: new PrismaPg({
