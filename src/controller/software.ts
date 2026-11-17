@@ -53,7 +53,7 @@ export async function updateSoftware(req: Request, res: Response) {
         id: Number(req.params.id)
       }
     });
-    res.sendStatus(200);
+    res.sendStatus(204);
   } catch (e) {
     console.error(e);
     res.sendStatus(500);
