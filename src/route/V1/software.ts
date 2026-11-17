@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { createSoftware, getSoftwareByID, updateSoftware } from "../controller/software.js";
-import { softwareValidator } from "../middleware/validation.js";
+import { createSoftware, getSoftwareByID, updateSoftware } from "../../controller/software.ts";
+import { softwareValidator } from "../../middleware/validation.ts";
 
 const router = Router();
 

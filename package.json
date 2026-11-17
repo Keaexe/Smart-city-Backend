@@ -5,10 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx tsx watch src/server.ts",
-    "initDB": "npx tsx src/script/TS/initDB.ts",
-    "start": "npx prisma generate && tsc && copyfiles -u 1 \"src/**/*.sql\" out && node out/server.js",
-    "build": "npx prisma generate && tsc && copyfiles -u 1 \"src/**/*.sql\" out"
+    "dev": "docker compose up -d --wait && npx tsx watch src/server.ts",
+    "initDB": "npx tsx script/TS/initDB.ts",
+    "start": "npm run build && npm run initDB && node out/server.js",
+    "build": "npx prisma generate && tsc"
   },
   "repository": {
     "type": "git",

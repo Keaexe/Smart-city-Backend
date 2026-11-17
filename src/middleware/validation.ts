@@ -1,5 +1,5 @@
-import { NextFunction, Request, Response } from "express";
-import { validator as softVal } from "./validation/software.js";
+import { type NextFunction, type Request, type Response } from "express";
+import { validator as softVal } from "./validation/software.ts";
 
 
 export const softwareValidator = {

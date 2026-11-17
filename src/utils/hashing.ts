@@ -1,7 +1,7 @@
 import * as argon2 from "argon2";
-import { envToString } from "./envToString.js";
+import { env } from "./env.ts";
 
-const pepper = Buffer.from(envToString("PEPPER"));
+const pepper = Buffer.from(env.PEPPER);
 export const cryptUtil = {
   hash: async (password: string) => {
     return await argon2.hash(password, {secret: pepper});

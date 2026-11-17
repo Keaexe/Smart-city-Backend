@@ -1,6 +1,6 @@
-import { Response, Request } from "express";
+import { type Response, type Request } from "express";
 import prisma from "../database/ORM.js";
-import { software as Software } from "../generated/prisma/client.js";
+import { type software as Software } from "../generated/prisma/client.js";
 
 export async function getSoftwareByID(req: Request, res: Response) {
   try {
