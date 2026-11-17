@@ -33,7 +33,7 @@ export async function createSoftware(req: Request, res: Response) {
         id: true
       }
     });
-    res.status(200).json(id);
+    res.status(201).json(id);
   } catch (e) {
     console.error(e);
     res.sendStatus(500);
