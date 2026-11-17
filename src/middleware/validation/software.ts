@@ -11,7 +11,15 @@ const createSchema = vine.object({
   is_open: vine.boolean()
 })
 
+const updateSchema = vine.object({
+  name: vine.string().optional(),
+  long_description: vine.string().optional(),
+  short_description: vine.string().optional(),
+  is_open: vine.boolean().optional()
+})
+
 export const validator = {
   get: vine.create(getSchema),
-  create: vine.create(createSchema)
+  create: vine.create(createSchema),
+  update: vine.create(updateSchema)
 }

@@ -25,5 +25,16 @@ export const softwareValidator = {
         res.send(e.message);
       }
     }
+  },
+  update: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.val = await softVal.update.validate(req.params);
+      next();
+    } catch (e) {
+      res.status(400);
+      if (typeof e === "object" && e !== null && "message" in e) {
+        res.send(e.message);
+      }
+    }
   }
 }

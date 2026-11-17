@@ -45,14 +45,15 @@ export async function updateSoftware(req: Request, res: Response) {
     if (!req.session) {
       throw Error("Not identified");
     }
+    // req.session = {id: 1, role:"user"}; // for debug
     const softwareDraft:Partial<Pick<Software, "name" | "long_description" | "short_description" | "is_open">> = req.body;
-    const id = await prisma.software.update({
+    await prisma.software.update({
       data: { ...softwareDraft, last_modified_by: req.session.id },
       where: {
-        id: Number(req.params)
+        id: Number(req.params.id)
       }
     });
-    res.status(200).json(id);
+    res.sendStatus(200);
   } catch (e) {
     console.error(e);
     res.sendStatus(500);
