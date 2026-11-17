@@ -1,13 +1,14 @@
 import { SessionData } from 'express-session';
 import { Authentication } from './customTypes.ts';
 
+// redeclare the Request type from express to have .val and .session fields
 declare global {
   namespace Express {
     interface Request {
       val?: object;
-      session?: Authentication; // Or your custom Session interface
+      session?: Authentication;
     }
   }
 }
 
-export {}; // Ensures this file is treated as a module
+export {};
