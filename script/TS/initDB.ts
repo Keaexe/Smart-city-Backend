@@ -1,13 +1,13 @@
 import {readFileSync} from "node:fs";
 import pg from "pg";
-import { envToString } from "../../utils/envToString.js";
+import { env } from "../../src/utils/env.js";
 
 const pgPool = new pg.Pool({
-  user: envToString("DB_USER"),
-  host: envToString("HOST"),
-  database: envToString("DATABASE"),
-  password: envToString("DB_PASSWORD"),
-  port: Number(envToString("DB_PORT"))
+  user: env.DB_USER,
+  host: env.DB_HOST,
+  database: env.DB_NAME,
+  password: env.DB_PASSWORD,
+  port: env.DB_PORT
 });
 
 const requests = readFileSync(

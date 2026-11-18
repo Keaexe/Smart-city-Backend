@@ -1,0 +1,40 @@
+import { type NextFunction, type Request, type Response } from "express";
+import { validator as softVal } from "./validation/software.ts";
+
+
+export const softwareValidator = {
+  get: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.val = await softVal.get.validate(req.params);
+      next();
+    } catch (e) {
+      res.status(400);
+      // if 'e' has a field named message (typescript is being annoying here)
+      if (typeof e === "object" && e !== null && "message" in e) {
+        res.send(e.message);
+      }
+    }
+  },
+  create: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.val = await softVal.create.validate(req.params);
+      next();
+    } catch (e) {
+      res.status(400);
+      if (typeof e === "object" && e !== null && "message" in e) {
+        res.send(e.message);
+      }
+    }
+  },
+  update: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.val = await softVal.update.validate(req.params);
+      next();
+    } catch (e) {
+      res.status(400);
+      if (typeof e === "object" && e !== null && "message" in e) {
+        res.send(e.message);
+      }
+    }
+  }
+}

@@ -1,11 +1,14 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
+import router from './route/index.ts';
 
-const PORT = 3000;
+import { env } from './utils/env.ts';
+
+const PORT = env.PORT;
+const HOST = env.HOST;
 
 const app: Express = express();
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('<p>Hello World</p>');
-});
+app.use(express.json());
+app.use(router);
 
-app.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}/`));
+app.listen(PORT, () => console.log(`Listening on http://${HOST}:${PORT}/`));

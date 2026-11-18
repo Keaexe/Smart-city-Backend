@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch src/server.ts",
-    "initDB": "npx tsx src/script/TS/initDB.ts",
-    "start": "npx tsc && nodemon out/server.js"
+    "dev": "docker compose up -d --wait && npx tsx watch src/server.ts",
+    "resetDB": "npx tsx script/TS/initDB.ts",
+    "start": "npm run build && npm run initDB && node out/server.js",
+    "build": "npx prisma generate && tsc"
   },
   "repository": {
     "type": "git",
@@ -24,6 +25,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.19.3",
+    "@vinejs/vine": "^4.4.0",
     "argon2": "^0.45.2",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
@@ -35,6 +37,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "copyfiles": "^2.4.1",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
