@@ -4,7 +4,7 @@ import multer from "multer";
 const images = multer({
   dest: "images/",
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
-  fileFilter: (req, file, callback) => callback(null, file.mimetype.startsWith("image/")) //
+  fileFilter: (req, file, callback) => callback(null, file.mimetype.startsWith("image/")) // accept only images
 });
 
 // create a middleware for this form format
