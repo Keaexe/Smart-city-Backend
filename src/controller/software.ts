@@ -25,8 +25,12 @@ export async function createSoftware(req: Request, res: Response) {
     if (!req.session) {
       throw Error("Not identified");
     }
-    const softwareDraft:Pick<Software, "short_description" | "is_open" | "long_description" | "name" > = req.body;
-    const imagesPath:Pick<Software, "picture_path" | "screenshot_1_path" | "screenshot_2_path" | "screenshot_3_path"> = saveImages();
+    const softwareDraft = req.val as Pick<Software, "short_description" | "is_open" | "long_description" | "name">;
+    const imagesPath = getImagesPath(req);
+    if (!imagesPath) {
+      res.status(400).send("picture, screenshot_1, screenshot_2 and screenshot_3 images are required");
+      return;
+    }
     const id = await prisma.software.create({
       data: { ...softwareDraft, ...imagesPath, last_modified_by: req.session.id },
       select: {
@@ -60,7 +64,22 @@ export async function updateSoftware(req: Request, res: Response) {
   }
 }
 
-function saveImages():
-    Pick<Software, "picture_path" | "screenshot_1_path" | "screenshot_2_path" | "screenshot_3_path"> {
-  throw Error("Image saving is not implemented yet");
+type ImagesPath = Pick<Software, "picture_path" | "screenshot_1_path" | "screenshot_2_path" | "screenshot_3_path">;
+
+// multer already saved the files on disk, getting their path's
+function getImagesPath(req: Request): ImagesPath | undefined {
+  const images = req.files as Record<string, Express.Multer.File[]> | undefined; // an obj of array of files or undefined
+  const picture = images?.picture?.[0];
+  const screenshot1 = images?.screenshot_1?.[0];
+  const screenshot2 = images?.screenshot_2?.[0];
+  const screenshot3 = images?.screenshot_3?.[0];
+  if (!picture || !screenshot1 || !screenshot2 || !screenshot3) {
+    return undefined;
+  }
+  return {
+    picture_path: picture.path,
+    screenshot_1_path: screenshot1.path,
+    screenshot_2_path: screenshot2.path,
+    screenshot_3_path: screenshot3.path
+  };
 }
