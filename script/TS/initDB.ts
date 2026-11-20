@@ -11,7 +11,7 @@ const pgPool = new pg.Pool({
 });
 
 const requests = readFileSync(
-    './src/script/SQL/initDB.sql',
+    './script/SQL/initDB.sql',
     {encoding: "utf-8"}
 );
 
