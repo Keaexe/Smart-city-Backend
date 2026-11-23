@@ -23,7 +23,7 @@ export const softwareValidator = {
   },
   create: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      req.val = await softVal.create.validate(req.params);
+      req.val = await softVal.create.validate(req.body);
       next();
     } catch (e) {
       res.status(400);
