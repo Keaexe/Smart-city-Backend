@@ -1,6 +1,12 @@
 import { type NextFunction, type Request, type Response } from "express";
 import { validator as softVal } from "./validation/software.ts";
-
+import { 
+  validateCreateUser, 
+  validateUpdateUser, 
+  validateUserId, 
+  validatePagination, 
+  validateLogin, 
+  validateRole} from "./validation/user.ts";
 
 export const softwareValidator = {
   get: async (req: Request, res: Response, next: NextFunction) => {
@@ -37,4 +43,19 @@ export const softwareValidator = {
       }
     }
   }
+}
+
+export const userValidator = {
+  validateCreateUser,
+  validateUpdateUser,
+  validateUserId,
+  validateRole
+}
+
+export const paginationValidator = {
+  validatePagination
+}
+
+export const loginValidator = {
+  validateLogin
 }

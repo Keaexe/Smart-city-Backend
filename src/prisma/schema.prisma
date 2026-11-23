@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      = env("DB_URL")
 }
 
 model alternative {
@@ -74,7 +74,7 @@ model software_category {
 
 model user {
   id                         Int        @id @default(autoincrement())
-  name                       String     @db.VarChar
+  name                       String     @unique @db.VarChar
   score                      Int
   role                       String     @db.VarChar
   password_hash              String     @db.VarChar

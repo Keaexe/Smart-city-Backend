@@ -8,7 +8,7 @@ CREATE TABLE category(
 DROP TABLE IF EXISTS "user" CASCADE;
 CREATE TABLE "user"(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    name varchar NOT NULL,
+    name varchar NOT NULL UNIQUE,
     score INTEGER NOT NULL,
     "role" varchar NOT NULL,
     password_hash varchar NOT NULL,
@@ -75,8 +75,10 @@ INSERT INTO category (name, icon_path) VALUES
 
 -- 2. Insert Users
 INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VALUES
+('DELETED', 0, 'user', 'password', NULL),
 ('Alice', 150, 'user', 'hashed_pwd_123', '/profiles/alice.jpg'),
-('Bob', 80, 'moderator', 'hashed_pwd_456', NULL);
+('Bob', 80, 'moderator', 'hashed_pwd_456', NULL),
+('JohnDoe', 1000, 'admin', '$argon2id$v=19$m=65536,t=3,p=4$Wh5nKc3FuY1qDH+M+n9xtg$4Ct9D/4ZVIH2A13p7CGmV2Wwo12ItC7GHNYj+pau8oE', NULL);
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
