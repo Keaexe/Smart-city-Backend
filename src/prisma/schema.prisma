@@ -8,6 +8,50 @@ datasource db {
   url      = env("DB_URL")
 }
 
+model category {
+  id                                                     Int                 @id @default(autoincrement())
+  name                                                   String              @db.VarChar
+  icon_path                                              String              @db.VarChar
+  software_category_software_category_categoryTocategory software_category[] @relation("software_category_categoryTocategory")
+}
+
+model software {
+  id                                                     Int                 @id @default(autoincrement())
+  user_id                                                Int
+  name                                                   String              @db.VarChar
+  picture_path                                           String              @db.VarChar
+  screenshot_1_path                                      String              @db.VarChar
+  screenshot_2_path                                      String              @db.VarChar
+  screenshot_3_path                                      String              @db.VarChar
+  short_description                                      String              @db.VarChar
+  long_description                                       String              @db.VarChar
+  is_open                                                Boolean
+  is_active                                              Boolean             @default(false)
+  is_validated                                           Boolean             @default(false)
+  last_modified                                          DateTime            @default(now()) @db.Timestamp(6)
+  last_modified_by                                       Int
+  alternative_alternative_alternativeTosoftware          alternative[]       @relation("alternative_alternativeTosoftware")
+  alternative_alternative_closed_softTosoftware          alternative[]       @relation("alternative_closed_softTosoftware")
+  history_history_softwareTosoftware                     history[]           @relation("history_softwareTosoftware")
+  review_review_softwareTosoftware                       review[]            @relation("review_softwareTosoftware")
+  client                                                 user                @relation(fields: [last_modified_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_software_user_idTouser                            user                @relation("software_user_idTouser", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  software_category_software_category_softwareTosoftware software_category[] @relation("software_category_softwareTosoftware")
+}
+
+model user {
+  id                              Int        @id @default(autoincrement())
+  name                            String     @unique @db.VarChar
+  score                           Int
+  role                            String     @db.VarChar
+  password_hash                   String     @db.VarChar
+  profile_picture_path            String?    @db.VarChar
+  history_history_userTouser      history[]  @relation("history_userTouser")
+  review_review_userTouser        review[]   @relation("review_userTouser")
+  software                        software[]
+  software_software_user_idTouser software[] @relation("software_user_idTouser")
+}
+
 model alternative {
   id                                         Int      @id @default(autoincrement())
   closed_soft                                Int
@@ -16,17 +60,11 @@ model alternative {
   software_alternative_closed_softTosoftware software @relation("alternative_closed_softTosoftware", fields: [closed_soft], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
-model category {
-  id                                                     Int                 @id @default(autoincrement())
-  name                                                   String              @db.VarChar
-  icon_path                                              String              @db.VarChar
-  software_category_software_category_categoryTocategory software_category[] @relation("software_category_categoryTocategory")
-}
-
 model history {
   id                                  Int      @id @default(autoincrement())
   user                                Int
   software                            Int
+  timestamp                           DateTime @db.Timestamp(6)
   software_history_softwareTosoftware software @relation("history_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user_history_userTouser             user     @relation("history_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
@@ -44,42 +82,10 @@ model review {
   user_review_userTouser             user     @relation("review_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
-model software {
-  id                                                     Int                 @id @default(autoincrement())
-  name                                                   String              @db.VarChar
-  picture_path                                           String              @db.VarChar
-  screenshot_1_path                                      String              @db.VarChar
-  screenshot_2_path                                      String              @db.VarChar
-  screenshot_3_path                                      String              @db.VarChar
-  short_description                                      String              @db.VarChar
-  long_description                                       String              @db.VarChar
-  is_open                                                Boolean
-  last_modified                                          DateTime            @default(now()) @db.Timestamp(6)
-  last_modified_by                                       Int
-  alternative_alternative_alternativeTosoftware          alternative[]       @relation("alternative_alternativeTosoftware")
-  alternative_alternative_closed_softTosoftware          alternative[]       @relation("alternative_closed_softTosoftware")
-  history_history_softwareTosoftware                     history[]           @relation("history_softwareTosoftware")
-  review_review_softwareTosoftware                       review[]            @relation("review_softwareTosoftware")
-  client                                                 user                @relation(fields: [last_modified_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  software_category_software_category_softwareTosoftware software_category[] @relation("software_category_softwareTosoftware")
-}
-
 model software_category {
   id                                            Int      @id @default(autoincrement())
   category                                      Int
   software                                      Int
   category_software_category_categoryTocategory category @relation("software_category_categoryTocategory", fields: [category], references: [id], onDelete: NoAction, onUpdate: NoAction)
   software_software_category_softwareTosoftware software @relation("software_category_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
-
-model user {
-  id                         Int        @id @default(autoincrement())
-  name                       String     @unique @db.VarChar
-  score                      Int
-  role                       String     @db.VarChar
-  password_hash              String     @db.VarChar
-  profile_picture_path       String?    @db.VarChar
-  history_history_userTouser history[]  @relation("history_userTouser")
-  review_review_userTouser   review[]   @relation("review_userTouser")
-  software                   software[]
 }
