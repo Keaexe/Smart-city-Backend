@@ -32,7 +32,7 @@ export async function createSoftware(req: Request, res: Response) {
       return;
     }
     const id = await prisma.software.create({
-      data: { ...softwareDraft, ...imagesPath, last_modified_by: req.session.id },
+      data: { ...softwareDraft, ...imagesPath, user_id: req.session.id, last_modified_by: req.session.id },
       select: {
         id: true
       }
