@@ -3,7 +3,7 @@ import { validator as softVal } from "./validation/software.ts";
 import { 
   validateCreateUser, 
   validateUpdateUser, 
-  validateUserId, 
+  validateUserId as validateId, 
   validatePagination, 
   validateLogin, 
   validateRole} from "./validation/user.ts";
@@ -48,7 +48,7 @@ export const softwareValidator = {
 export const userValidator = {
   validateCreateUser,
   validateUpdateUser,
-  validateUserId,
+  validateId,
   validateRole
 }
 
