@@ -20,6 +20,16 @@ export async function getSoftwareByID(req: Request, res: Response) {
   }
 }
 
+export async function getAllSoftware(_req: Request, res: Response) {
+  try {
+    const software = await prisma.software.findMany();
+    res.status(200).json(software);
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+}
+
 export async function createSoftware(req: Request, res: Response) {
   try {
     if (!req.session) {
