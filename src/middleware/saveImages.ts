@@ -14,9 +14,9 @@ const images = multer({
   fileFilter: (_req, file, callback) => callback(null, file.mimetype.startsWith("image/")) // accept only images
 });
 
+// req.files is an array (.array/.any) or an object of arrays (.fields)
 function uploadedFiles(req: Request): Express.Multer.File[] {
-  if (!Array.isArray(req.files)) return [];
-  return req.files;
+  return req.files ? Object.values(req.files).flat() : [];
 }
 
 // multer writes the files to disk before validation and the controller run.
@@ -50,5 +50,5 @@ export function multerErrorHandling(
     res.status(400).send(err.message);
     return;
   }
-  next();
+  next(err);
 }
