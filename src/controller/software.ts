@@ -24,15 +24,16 @@ export async function getAllSoftware(req: Request, res: Response) {
   try {
     const limit = Number(req.query.limit ?? 10);
     const page = Number(req.query.page ?? 1);
+    const onlyCurrent = req.query.only_current !== "false";
 
     const skip = (page - 1) * limit;
-
     const software = await prisma.software.findMany({
       skip: skip,
       orderBy: {
         id: "asc"
       },
-      take: limit
+      take: limit,
+      where: onlyCurrent ? { is_current: true } : undefined
     });
     res.status(200).json(software);
   } catch (e) {
