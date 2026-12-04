@@ -1,5 +1,5 @@
-import vine, { ValidationError } from "@vinejs/vine";
-import type { Request, Response, RequestHandler } from "express";
+import vine from "@vinejs/vine";
+import { withValidation } from "./util.ts";
 
 const NAME_MAX_LENGHT = 50;
 const NAME_MIN_LENGHT = 3;
@@ -37,7 +37,7 @@ const updateUserValidator = vine.create(
             .nullable()
             .optional()
             .requiredIfMissing(["name"])
-            
+
     })
 );
 
@@ -57,33 +57,12 @@ export const validateUserId = withValidation(async (req) => {
     await userIdValidator.validate(req.params);
 });
 
-const paginationValidator = vine.create(
-    vine.object({
-        page: vine
-            .number()
-            .withoutDecimals()
-            .min(1)
-            .optional(),
-
-        limit: vine
-            .number()
-            .withoutDecimals()
-            .min(1)
-            .max(100)
-            .optional(),
-    })
-);
-
-export const validatePagination = withValidation(async (req) => {
-    await paginationValidator.validate(req.query);
-});
-
 // Even if loginValidator and createUserValidator are the same right now,
 // it is most likely that one of them would change as soon as user creation infos increase.
 const loginValidator = vine.create(
     vine.object({
         name: vine.string().trim().minLength(NAME_MIN_LENGHT).maxLength(NAME_MAX_LENGHT),
-        password: vine.string().minLength(PASSWORD_MIN_LENGHT).maxLength(PASSWORD_MAX_LENGHT),            
+        password: vine.string().minLength(PASSWORD_MIN_LENGHT).maxLength(PASSWORD_MAX_LENGHT),
     })
 )
 
@@ -107,27 +86,3 @@ export const validateRole = withValidation(async (req) => {
         await roleValidator.validate(data);
 
 })
-
-// Helper function
-type ValidationAction = (
-    req: Request
-) => Promise<void>;
-
-function withValidation(action: ValidationAction): RequestHandler {
-    return async (req, res, next): Promise<void> => {
-        try {
-            await action(req);
-        } catch (error) {
-            if (error instanceof ValidationError) {
-                res.status(error.status).json({
-                    errors: error.messages,
-                });
-            }else{
-                console.error(error);
-                res.sendStatus(500);
-            }
-            return;
-        }
-        next();
-    };
-}

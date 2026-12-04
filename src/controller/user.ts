@@ -2,7 +2,7 @@ import prisma from "../database/ORM.ts";
 import { cryptUtil } from "../utils/hashing.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
 
 export const getUserById = async ( req: Request, res: Response): Promise<void> => {
@@ -184,7 +184,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
         res.sendStatus(401);
         return
     }
-    const id = req.route.path === "/me" ? req.session.id : req.params.id; 
+    const id = req.route.path === "/me" ? req.session.id : req.params.id;
 
     try {
         const userId = Number(id);
@@ -228,7 +228,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
                     },
                 });
             });
-            
+
             res.status(200).json(deletedUser);
     } catch (error) {
         console.error(error);

@@ -20,9 +20,20 @@ export async function getSoftwareByID(req: Request, res: Response) {
   }
 }
 
-export async function getAllSoftware(_req: Request, res: Response) {
+export async function getAllSoftware(req: Request, res: Response) {
   try {
-    const software = await prisma.software.findMany();
+    const limit = Number(req.query.limit ?? 10);
+    const page = Number(req.query.page ?? 1);
+
+    const skip = (page - 1) * limit;
+
+    const software = await prisma.software.findMany({
+      skip: skip,
+      orderBy: {
+        id: "asc"
+      },
+      take: limit
+    });
     res.status(200).json(software);
   } catch (e) {
     console.error(e);

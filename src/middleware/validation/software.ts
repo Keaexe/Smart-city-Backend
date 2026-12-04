@@ -1,25 +1,30 @@
 import vine from '@vinejs/vine'
+import { withValidation } from './util.ts';
 
-const getSchema = vine.object({
+const getValidator = vine.create(vine.object({
   id: vine.number()
-})
+}));
 
-const createSchema = vine.object({
+const createValidator = vine.create(vine.object({
   name: vine.string(),
   long_description: vine.string(),
   short_description: vine.string(),
   is_open: vine.boolean()
-})
+}));
 
-const updateSchema = vine.object({
+const updateValidator = vine.create(vine.object({
   name: vine.string().optional(),
   long_description: vine.string().optional(),
   short_description: vine.string().optional(),
   is_open: vine.boolean().optional()
-})
+}));
 
-export const validator = {
-  get: vine.create(getSchema),
-  create: vine.create(createSchema),
-  update: vine.create(updateSchema)
-}
+export const getSoftValidation = withValidation(
+  async (req) => { req.val = getValidator.validate(req.params) }
+);
+export const createSoftValidation = withValidation(
+  async (req) => { req.val = createValidator.validate(req.body) }
+);
+export const updateSoftValidation = withValidation(
+  async (req) => { req.val = updateValidator.validate(req.body) }
+);
