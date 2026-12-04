@@ -1,12 +1,13 @@
 import { type NextFunction, type Request, type Response } from "express";
 import { validator as softVal } from "./validation/software.ts";
-import { 
-  validateCreateUser, 
-  validateUpdateUser, 
-  validateUserId, 
-  validatePagination, 
-  validateLogin, 
+import {
+  validateCreateUser,
+  validateUpdateUser,
+  validateUserId,
+  validatePagination,
+  validateLogin,
   validateRole} from "./validation/user.ts";
+import multer from "multer";
 
 export const softwareValidator = {
   get: async (req: Request, res: Response, next: NextFunction) => {
