@@ -54,6 +54,7 @@ model software {
   short_description                                      String              @db.VarChar
   long_description                                       String              @db.VarChar
   is_open                                                Boolean
+  is_current                                             Boolean
   last_modified                                          DateTime            @default(now()) @db.Timestamp(6)
   last_modified_by                                       Int
   alternative_alternative_alternativeTosoftware          alternative[]       @relation("alternative_alternativeTosoftware")

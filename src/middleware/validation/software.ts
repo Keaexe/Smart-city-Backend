@@ -9,7 +9,8 @@ const createValidator = vine.create(vine.object({
   name: vine.string(),
   long_description: vine.string(),
   short_description: vine.string(),
-  is_open: vine.boolean()
+  is_open: vine.boolean(),
+  is_current: vine.boolean()
 }));
 
 const updateValidator = vine.create(vine.object({

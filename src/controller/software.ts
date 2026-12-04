@@ -53,7 +53,12 @@ export async function createSoftware(req: Request, res: Response) {
       return;
     }
     const id = await prisma.software.create({
-      data: { ...softwareDraft, ...imagesPath, last_modified_by: req.session.id },
+      data: {
+        ...softwareDraft,
+        ...imagesPath,
+        last_modified_by: req.session.id,
+        is_current: req.session.role !== "user" && (req.val as Software).is_current
+      },
       select: {
         id: true
       }
@@ -73,7 +78,11 @@ export async function updateSoftware(req: Request, res: Response) {
     // req.session = {id: 1, role:"user"}; // for debug
     const softwareDraft = req.val as Partial<Pick<Software, "name" | "long_description" | "short_description" | "is_open">>;
     await prisma.software.update({
-      data: { ...softwareDraft, last_modified_by: req.session.id },
+      data: {
+        ...softwareDraft,
+        last_modified_by: req.session.id,
+        is_current: req.session.role !== "user" && (req.val as Software).is_current
+      },
       where: {
         id: Number(req.params.id)
       }
