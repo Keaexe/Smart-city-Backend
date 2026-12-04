@@ -25,9 +25,7 @@ export const userValidator = {
   validateRole
 }
 
-export const paginationValidator = {
-  validatePagination
-}
+export const paginationValidator = validatePagination;
 
 export const loginValidator = {
   validateLogin

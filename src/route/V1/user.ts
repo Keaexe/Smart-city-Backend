@@ -14,7 +14,7 @@ const router = Router();
 // Admin
 // delete("/:id")
 
-router.get("/", authJWT, paginationValidator.validatePagination, getAllUsers);
+router.get("/", authJWT, paginationValidator, getAllUsers);
 router.get("/me", authJWT, user, getMe);
 router.get("/:id", authJWT, userValidator.validateUserId, getUserById);
 

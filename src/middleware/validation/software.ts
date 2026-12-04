@@ -20,11 +20,11 @@ const updateValidator = vine.create(vine.object({
 }));
 
 export const getSoftValidation = withValidation(
-  async (req) => { req.val = getValidator.validate(req.params) }
+  async (req) => { req.val = await getValidator.validate(req.params) }
 );
 export const createSoftValidation = withValidation(
-  async (req) => { req.val = createValidator.validate(req.body) }
+  async (req) => { req.val = await createValidator.validate(req.body) }
 );
 export const updateSoftValidation = withValidation(
-  async (req) => { req.val = updateValidator.validate(req.body) }
+  async (req) => { req.val = await updateValidator.validate(req.body) }
 );
