@@ -19,7 +19,6 @@ CREATE TABLE "user"(
 DROP TABLE IF EXISTS software CASCADE;
 CREATE TABLE software(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    user_id integer references "user"(id) NOT NULL,
     name varchar NOT NULL,
     picture_path varchar NOT NULL,
     screenshot_1_path varchar NOT NULL,
@@ -87,10 +86,10 @@ INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VA
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
-INSERT INTO software (name, user_id, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_active, is_validated, last_modified, last_modified_by) VALUES
-('PhotoEdit Pro', 1, '/soft/photoedit.png', '/soft/pe_1.png', '/soft/pe_2.png', '/soft/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, true, CURRENT_TIMESTAMP, 1),
-('GIMP', 2, '/soft/gimp.png', '/soft/gimp_1.png', '/soft/gimp_2.png', '/soft/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, true, CURRENT_TIMESTAMP, 2),
-('OfficeSuite', 3, '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, false, true, CURRENT_TIMESTAMP, 1);
+INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_active, is_validated, last_modified, last_modified_by) VALUES
+('PhotoEdit Pro', '/soft/photoedit.png', '/soft/pe_1.png', '/soft/pe_2.png', '/soft/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, true, CURRENT_TIMESTAMP, 1),
+('GIMP', '/soft/gimp.png', '/soft/gimp_1.png', '/soft/gimp_2.png', '/soft/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, true, CURRENT_TIMESTAMP, 2),
+('OfficeSuite', '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, false, true, CURRENT_TIMESTAMP, 1);
 
 -- 4. Insert History
 INSERT INTO history ("user", software, "timestamp") VALUES

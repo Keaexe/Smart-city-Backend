@@ -17,7 +17,6 @@ model category {
 
 model software {
   id                                                     Int                 @id @default(autoincrement())
-  user_id                                                Int
   name                                                   String              @db.VarChar
   picture_path                                           String              @db.VarChar
   screenshot_1_path                                      String              @db.VarChar
@@ -35,21 +34,19 @@ model software {
   history_history_softwareTosoftware                     history[]           @relation("history_softwareTosoftware")
   review_review_softwareTosoftware                       review[]            @relation("review_softwareTosoftware")
   client                                                 user                @relation(fields: [last_modified_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user_software_user_idTouser                            user                @relation("software_user_idTouser", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   software_category_software_category_softwareTosoftware software_category[] @relation("software_category_softwareTosoftware")
 }
 
 model user {
-  id                              Int        @id @default(autoincrement())
-  name                            String     @unique @db.VarChar
-  score                           Int
-  role                            String     @db.VarChar
-  password_hash                   String     @db.VarChar
-  profile_picture_path            String?    @db.VarChar
-  history_history_userTouser      history[]  @relation("history_userTouser")
-  review_review_userTouser        review[]   @relation("review_userTouser")
-  software                        software[]
-  software_software_user_idTouser software[] @relation("software_user_idTouser")
+  id                         Int        @id @default(autoincrement())
+  name                       String     @unique @db.VarChar
+  score                      Int
+  role                       String     @db.VarChar
+  password_hash              String     @db.VarChar
+  profile_picture_path       String?    @db.VarChar
+  history_history_userTouser history[]  @relation("history_userTouser")
+  review_review_userTouser   review[]   @relation("review_userTouser")
+  software                   software[]
 }
 
 model alternative {
