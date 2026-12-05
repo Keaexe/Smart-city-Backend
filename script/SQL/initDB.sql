@@ -27,8 +27,11 @@ CREATE TABLE software(
     short_description varchar NOT NULL,
     long_description varchar NOT NULL,
     is_open boolean NOT NULL,
+    is_active boolean DEFAULT false NOT NULL,
+    is_validated boolean DEFAULT false NOT NULL,
     last_modified timestamp NOT NULL DEFAULT NOW(),
-    last_modified_by integer REFERENCES "user"(id) NOT NULL
+    last_modified_by integer REFERENCES "user"(id) NOT NULL,
+    CHECK(NOT is_active OR is_validated)
 );
 
 
@@ -36,7 +39,8 @@ DROP TABLE IF EXISTS history CASCADE;
 CREATE TABLE history(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     "user" integer references "user"(id) NOT NULL,
-    software integer references software(id) NOT NULL
+    software integer references software(id) NOT NULL,
+    "timestamp" timestamp NOT NULL
 );
 
 
@@ -82,15 +86,15 @@ INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VA
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
-INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, last_modified, last_modified_by) VALUES
-('PhotoEdit Pro', '/soft/photoedit.png', '/soft/pe_1.png', '/soft/pe_2.png', '/soft/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, CURRENT_TIMESTAMP, 1),
-('GIMP', '/soft/gimp.png', '/soft/gimp_1.png', '/soft/gimp_2.png', '/soft/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, CURRENT_TIMESTAMP, 2),
-('OfficeSuite', '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, CURRENT_TIMESTAMP, 1);
+INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_active, is_validated, last_modified, last_modified_by) VALUES
+('PhotoEdit Pro', '/soft/photoedit.png', '/soft/pe_1.png', '/soft/pe_2.png', '/soft/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, true, CURRENT_TIMESTAMP, 1),
+('GIMP', '/soft/gimp.png', '/soft/gimp_1.png', '/soft/gimp_2.png', '/soft/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, true, CURRENT_TIMESTAMP, 2),
+('OfficeSuite', '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, false, true, CURRENT_TIMESTAMP, 1);
 
 -- 4. Insert History
-INSERT INTO history ("user", software) VALUES
-(1, 2), -- Alice viewed GIMP
-(2, 1); -- Bob viewed PhotoEdit Pro
+INSERT INTO history ("user", software, "timestamp") VALUES
+(1, 2, CURRENT_TIMESTAMP), -- Alice viewed GIMP
+(2, 1, CURRENT_TIMESTAMP); -- Bob viewed PhotoEdit Pro
 
 -- 5. Insert Reviews
 INSERT INTO review ("user", software, stars_count, comment, timestamp, report_count) VALUES

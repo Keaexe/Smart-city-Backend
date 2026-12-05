@@ -1,5 +1,6 @@
 import { type NextFunction, type Request, type Response } from "express";
 import { validator as softVal } from "./validation/software.ts";
+
 import {
   validateCreateUser,
   validateUpdateUser,
@@ -43,7 +44,7 @@ export const softwareValidator = {
 export const userValidator = {
   validateCreateUser,
   validateUpdateUser,
-  validateUserId,
+  validateId,
   validateRole
 }
 
