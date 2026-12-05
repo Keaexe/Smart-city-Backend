@@ -11,4 +11,4 @@ const app: Express = express();
 app.use(express.json());
 app.use(router);
 
-app.listen(PORT, () => console.log(`Listening on http://${HOST}:${PORT}/`));
+app.listen(Number(PORT), HOST, () => { console.log(`Listening on http://${HOST}:${PORT}/`) });
