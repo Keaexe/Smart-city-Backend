@@ -1,4 +1,5 @@
 import swaggerJSDoc, { type Options } from "swagger-jsdoc";
+import { writeFileSync  } from "node:fs";
 
 const options : Options = {
     swaggerDefinition:{
@@ -8,7 +9,8 @@ const options : Options = {
             version:'1.0.0',
         },
     },
-    apis: ['./src/routes/*.ts']
-}
+    apis: ['./src/**/*.ts']
+};
 
-const swaggerSpecification = swaggerJSDoc(options)
+const swaggerSpecification = swaggerJSDoc(options);
+writeFileSync("./swagger/spec.json", JSON.stringify(swaggerSpecification));

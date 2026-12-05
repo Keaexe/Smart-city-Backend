@@ -9,7 +9,8 @@
     "resetDB": "npx tsx script/TS/initDB.ts",
     "initPrisma": "npx prisma db pull",
     "start": "npm run build && npm run resetDB && node out/server.js",
-    "build": "npx prisma generate && tsc"
+    "build": "npx prisma generate && tsc",
+    "genDoc": "npx tsx ./swagger/swagger.ts"
   },
   "repository": {
     "type": "git",
