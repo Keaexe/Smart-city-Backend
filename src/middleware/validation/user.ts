@@ -47,6 +47,22 @@ export const validateUpdateUser = withValidation(async (req) => {
     req.body = data;
 });
 
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     UserId:
+ *       name: id
+ *       in: path
+ *       required: true
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *
+ *   responses:
+ *     ValidationError:
+ *       description: Invalid parameters.
+ */
 const userIdValidator = vine.create(
     vine.object({
         id: vine.number().withoutDecimals().min(1),

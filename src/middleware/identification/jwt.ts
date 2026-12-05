@@ -3,6 +3,20 @@ import type { Request, Response, NextFunction } from "express";
 import { verify } from "../../utils/jwt.ts";
 import type { Authentication } from "../../types/customTypes.ts";
 
+/**
+ * @openapi
+ * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
+ *   responses:
+ *     Unauthorized:
+ *       description: Invalid or missing token.
+ */
+
 export const authJWT = (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.get("Authorization");
 

@@ -5,6 +5,36 @@ import { Prisma } from "../generated/prisma/client.ts";
 import type { Request, Response, NextFunction } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
 
+
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     User:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *         name:
+ *           type: string
+ *         score:
+ *           type: boolean
+ *         role:
+ *           type: string
+ *         profile_picture_path:
+ *           type: string
+ *
+ *   responses:
+ *     UserResponse:
+ *       description: User data
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/User"
+ *
+ *     UserNotFound:
+ *       description: User not found.
+ */
 export const getUserById = async ( req: Request, res: Response): Promise<void> => {
     try {
         const user = await prisma.user.findUnique({
