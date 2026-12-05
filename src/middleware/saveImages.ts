@@ -1,17 +1,54 @@
-import multer from "multer";
+import multer, { MulterError } from "multer";
+import { unlink } from "node:fs/promises";
+import { type Request, type Response, type NextFunction } from "express";
 
 // configure multer
 const images = multer({
   dest: "images/",
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
-  fileFilter: (req, file, callback) => callback(null, file.mimetype.startsWith("image/")) // accept only images
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB per file
+    files: 4, // picture + 3 screenshots
+    fields: 10, // non-file fields (name, descriptions, is_open, ...)
+    parts: 14 // files + fields
+  },
+  fileFilter: (_req, file, callback) => callback(null, file.mimetype.startsWith("image/")) // accept only images
 });
+
+// req.files is an array (.array/.any) or an object of arrays (.fields)
+function uploadedFiles(req: Request): Express.Multer.File[] {
+  return req.files ? Object.values(req.files).flat() : [];
+}
+
+// multer writes the files to disk before validation and the controller run.
+// if the request ends in an error (or the client aborts), delete them so they don't pile up.
+function removeFilesOnFailure(req: Request, res: Response, next: NextFunction) {
+  res.on("close", () => {
+    if (res.writableFinished && res.statusCode < 400) return;
+    for (const file of uploadedFiles(req)){
+      unlink(file.path).catch((e) => console.error(`could not delete ${file.path}`, e));
+    }
+  });
+  next();
+}
 
 // create a middleware for this form format
 // the middleware will save image to /images
-export const softwareImages = images.fields([
-  { name: "picture", maxCount: 1 },
-  { name: "screenshot_1", maxCount: 1 },
-  { name: "screenshot_2", maxCount: 1 },
-  { name: "screenshot_3", maxCount: 1 }
-]);
+export const saveSoftwareImages = [
+  removeFilesOnFailure,
+  images.fields([
+    { name: "picture", maxCount: 1 },
+    { name: "screenshot_1", maxCount: 1 },
+    { name: "screenshot_2", maxCount: 1 },
+    { name: "screenshot_3", maxCount: 1 }
+  ])
+];
+
+export function multerErrorHandling(
+  err: Error | undefined, _req: Request, res: Response, next: NextFunction
+) {
+  if (err instanceof multer.MulterError) {
+    res.status(400).send(err.message);
+    return;
+  }
+  next(err);
+}
