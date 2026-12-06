@@ -66,8 +66,8 @@ router.get("/me/history", authJWT, getUserHistory);
  *       '404':
  *         $ref: "#/components/responses/UserNotFound"
  */
-router.get("/:id", authJWT, userValidator.validateId, getUserById);
-router.get("/:id/history", authJWT, userValidator.validateId, paginationValidator.validatePagination, getUserHistory);
+router.get("/:id", authJWT, userValidator.validateUserId, getUserById);
+router.get("/:id/history", authJWT, userValidator.validateUserId, paginationValidator.validatePagination, getUserHistory);
 
 router.post("/", userValidator.validateCreateUser, addUser);
 
@@ -76,6 +76,6 @@ router.patch("/:id", authJWT, userValidator.validateUpdateUser, updateUser);
 router.patch("/:id/role", authJWT, userValidator.validateRole, updateUserRole);
 
 router.delete("/me", authJWT, deleteUser);
-router.delete("/:id", authJWT, userValidator.validateId, deleteUser);
+router.delete("/:id", authJWT, userValidator.validateUserId, deleteUser);
 
 export default router;
