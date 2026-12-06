@@ -73,6 +73,32 @@ export const validateUserId = withValidation(async (req) => {
     await userIdValidator.validate(req.params);
 });
 
+
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     Page:
+ *       name: page
+ *       in: query
+ *       description: Page number, starting at 1.
+ *       required: false
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         default: 1
+ *
+ *     Limit:
+ *       name: limit
+ *       in: query
+ *       description: Maximum number of items returned per page.
+ *       required: false
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         maximum: 100
+ *         default: 10
+ */
 const paginationValidator = vine.create(
     vine.object({
         page: vine

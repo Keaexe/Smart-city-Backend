@@ -2,7 +2,7 @@ import prisma from "../database/ORM.ts";
 import { cryptUtil } from "../utils/hashing.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
 
 
@@ -15,12 +15,17 @@ import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/mod
  *       properties:
  *         id:
  *           type: integer
+ *           minimum: 1
+ *           example: 5
  *         name:
  *           type: string
+ *           example: John Doe
  *         score:
- *           type: boolean
+ *           type: integer
+ *           example: 65
  *         role:
  *           type: string
+ *           example: moderator
  *         profile_picture_path:
  *           type: string
  *
@@ -93,6 +98,52 @@ export const getMe = async (req: Request, res: Response) : Promise<void> => {
 
 }
 
+
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Pagination:
+ *       type: object
+ *       required: [page, limit, total, totalPages]
+ *       properties:
+ *         page:
+ *           type: integer
+ *           minimum: 1
+ *           example: 1
+ *         limit:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           example: 10
+ *         total:
+ *           type: integer
+ *           minimum: 0
+ *           description: Total number of items across all pages.
+ *           example: 42
+ *         totalPages:
+ *           type: integer
+ *           minimum: 0
+ *           description: Total number of pages.
+ *           example: 5
+ *
+ *   responses:
+ *     UserListResponse:
+ *       description: A paginated list of users.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [data, pagination]
+ *             properties:
+ *               data:
+ *                 type: array
+ *                 items:
+ *                   $ref: "#/components/schemas/User"
+ *               pagination:
+ *                 $ref: "#/components/schemas/Pagination"
+ *
+ */
 export const getAllUsers = async (req: Request, res: Response) : Promise<void> => {
      try {
         const page = Number(req.query.page ?? 1);
