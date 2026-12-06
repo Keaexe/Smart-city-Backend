@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { admin } from '../../middleware/authentication/mustBe.ts';
+import { admin, moderator } from '../../middleware/authentication/mustBe.ts';
 import { userValidator, paginationValidator } from '../../middleware/validation.ts';
 import { getUserById, addUser, getAllUsers, getMe, updateUser, deleteUser, updateUserRole, getUserHistory } from '../../controller/user.ts';
 import { authJWT } from '../../middleware/identification/jwt.ts';
@@ -67,15 +67,15 @@ router.get("/me/history", authJWT, getUserHistory);
  *         $ref: "#/components/responses/UserNotFound"
  */
 router.get("/:id", authJWT, userValidator.validateUserId, getUserById);
-router.get("/:id/history", authJWT, userValidator.validateUserId, paginationValidator.validatePagination, getUserHistory);
+router.get("/:id/history", moderator, authJWT, userValidator.validateUserId, paginationValidator.validatePagination, getUserHistory);
 
 router.post("/", userValidator.validateCreateUser, addUser);
 
 router.patch("/me", authJWT, userValidator.validateUpdateUser, updateUser);
-router.patch("/:id", authJWT, userValidator.validateUpdateUser, updateUser);
-router.patch("/:id/role", authJWT, userValidator.validateRole, updateUserRole);
+router.patch("/:id", authJWT, admin, userValidator.validateUpdateUser, updateUser);
+router.patch("/:id/role", moderator, authJWT, userValidator.validateRole, updateUserRole);
 
 router.delete("/me", authJWT, deleteUser);
-router.delete("/:id", authJWT, userValidator.validateUserId, deleteUser);
+router.delete("/:id", admin, authJWT, userValidator.validateUserId, deleteUser);
 
 export default router;
