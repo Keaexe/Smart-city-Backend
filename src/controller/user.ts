@@ -28,6 +28,7 @@ import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/mod
  *           example: moderator
  *         profile_picture_path:
  *           type: string
+ *           nullable: true
  *
  *   responses:
  *     UserResponse:
@@ -183,6 +184,24 @@ export const getAllUsers = async (req: Request, res: Response) : Promise<void> =
     }
 }
 
+
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     UserCreatedResponse:
+ *       description: User account successfully created.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [id]
+ *             properties:
+ *               id:
+ *                 type: integer
+ *                 description: Identifier of the newly created user.
+ *                 example: 5
+ */
 export const addUser = async ( req: Request, res: Response ): Promise<void> => {
     try {
         const { name, password } = req.body;
@@ -206,6 +225,22 @@ export const addUser = async ( req: Request, res: Response ): Promise<void> => {
     }
 };
 
+
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     UserNameConflict:
+ *       description: Another user already uses this name.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [message]
+ *             properties:
+ *               message:
+ *                 type: string
+ */
 export const updateUser = async (req: Request, res: Response): Promise<void> => {
     try {
         if(!req.session) {
@@ -260,6 +295,39 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     }
 };
 
+
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     UserDeletedResponse:
+ *       description: User successfully deleted.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [id, name, score, role]
+ *             properties:
+ *               id:
+ *                 type: integer
+ *               name:
+ *                 type: string
+ *               score:
+ *                 type: integer
+ *               role:
+ *                 type: string
+ *
+ *     UserDeletionConflict:
+ *       description: The protected system account cannot be deleted.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [message]
+ *             properties:
+ *               message:
+ *                 type: string
+ */
 export const deleteUser = async (req: Request, res: Response): Promise<void> => {
     if(!req.session){
         res.sendStatus(401);
@@ -310,13 +378,54 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
                 });
             });
             
-            res.status(200).json(deletedUser);
+            if(deletedUser){
+                res.status(200).json(deletedUser);
+            }else{
+                res.sendStatus(404);
+            }
     } catch (error) {
         console.error(error);
         res.sendStatus(500);
     }
 };
 
+
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     UserRoleUpdatedResponse:
+ *       description: User role updated. If the requested role is already assigned, the current user data is returned unchanged.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [id, name, score, role]
+ *             properties:
+ *               id:
+ *                 type: integer
+ *               name:
+ *                 type: string
+ *               score:
+ *                 type: integer
+ *               role:
+ *                 type: string
+ *                 enum: 
+ *                   - user
+ *                   - moderator
+ *                   - administrator
+ *
+ *     UserRoleConflict:
+ *       description: The target is the protected system account, or the user's score is insufficient for the requested promotion.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [message]
+ *             properties:
+ *               message:
+ *                 type: string
+ */
 export const updateUserRole = async (req: Request, res: Response, ): Promise<void> => {
     const SCORE_MIN_MODERATOR = 50;
     const SCORE_MIN_ADMIN = 100;
