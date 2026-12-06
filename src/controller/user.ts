@@ -146,8 +146,8 @@ export const getMe = async (req: Request, res: Response) : Promise<void> => {
  */
 export const getAllUsers = async (req: Request, res: Response) : Promise<void> => {
      try {
-        const page = Number(req.query.page ?? 1);
-        const limit = Number(req.query.limit ?? 10);
+        const page = Number(req.query.page || 1);
+        const limit = Number(req.query.limit || 10);
 
         const skip = (page - 1) * limit;
 
@@ -426,8 +426,8 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             return
         }
         const id = req.route.path === "/me/history" ? req.session.id : req.params.id; 
-        const page = Number(req.query.page ?? 1);
-        const limit = Number(req.query.limit ?? 10);
+        const page = Number(req.query.page || 1);
+        const limit = Number(req.query.limit || 10);
 
         const skip = (page - 1) * limit;
 
