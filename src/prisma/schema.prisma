@@ -8,40 +8,11 @@ datasource db {
   url      = env("DB_URL")
 }
 
-model alternative {
-  id                                         Int      @id @default(autoincrement())
-  closed_soft                                Int
-  alternative                                Int
-  software_alternative_alternativeTosoftware software @relation("alternative_alternativeTosoftware", fields: [alternative], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  software_alternative_closed_softTosoftware software @relation("alternative_closed_softTosoftware", fields: [closed_soft], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
-
 model category {
   id                                                     Int                 @id @default(autoincrement())
   name                                                   String              @db.VarChar
   icon_path                                              String              @db.VarChar
   software_category_software_category_categoryTocategory software_category[] @relation("software_category_categoryTocategory")
-}
-
-model history {
-  id                                  Int      @id @default(autoincrement())
-  user                                Int
-  software                            Int
-  software_history_softwareTosoftware software @relation("history_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user_history_userTouser             user     @relation("history_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model review {
-  id                                 Int      @id @default(autoincrement())
-  user                               Int
-  software                           Int
-  stars_count                        Int      @db.SmallInt
-  comment                            String?  @db.VarChar
-  timestamp                          DateTime @db.Timestamp(6)
-  report_count                       Int?     @default(0) @db.SmallInt
-  software_review_softwareTosoftware software @relation("review_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user_review_userTouser             user     @relation("review_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model software {
@@ -65,14 +36,6 @@ model software {
   software_category_software_category_softwareTosoftware software_category[] @relation("software_category_softwareTosoftware")
 }
 
-model software_category {
-  id                                            Int      @id @default(autoincrement())
-  category                                      Int
-  software                                      Int
-  category_software_category_categoryTocategory category @relation("software_category_categoryTocategory", fields: [category], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  software_software_category_softwareTosoftware software @relation("software_category_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
-
 model user {
   id                         Int        @id @default(autoincrement())
   name                       String     @unique @db.VarChar
@@ -83,4 +46,42 @@ model user {
   history_history_userTouser history[]  @relation("history_userTouser")
   review_review_userTouser   review[]   @relation("review_userTouser")
   software                   software[]
+}
+
+model alternative {
+  id                                         Int      @id @default(autoincrement())
+  closed_soft                                Int
+  alternative                                Int
+  software_alternative_alternativeTosoftware software @relation("alternative_alternativeTosoftware", fields: [alternative], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  software_alternative_closed_softTosoftware software @relation("alternative_closed_softTosoftware", fields: [closed_soft], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model history {
+  id                                  Int      @id @default(autoincrement())
+  user                                Int
+  software                            Int
+  timestamp                           DateTime @db.Timestamp(6)
+  software_history_softwareTosoftware software @relation("history_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_history_userTouser             user     @relation("history_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model review {
+  id                                 Int      @id @default(autoincrement())
+  user                               Int
+  software                           Int
+  stars_count                        Int      @db.SmallInt
+  comment                            String?  @db.VarChar
+  timestamp                          DateTime @db.Timestamp(6)
+  report_count                       Int?     @default(0) @db.SmallInt
+  software_review_softwareTosoftware software @relation("review_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_review_userTouser             user     @relation("review_userTouser", fields: [user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model software_category {
+  id                                            Int      @id @default(autoincrement())
+  category                                      Int
+  software                                      Int
+  category_software_category_categoryTocategory category @relation("software_category_categoryTocategory", fields: [category], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  software_software_category_softwareTosoftware software @relation("software_category_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }

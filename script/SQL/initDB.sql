@@ -37,7 +37,8 @@ DROP TABLE IF EXISTS history CASCADE;
 CREATE TABLE history(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     "user" integer references "user"(id) NOT NULL,
-    software integer references software(id) NOT NULL
+    software integer references software(id) NOT NULL,
+    "timestamp" timestamp NOT NULL
 );
 
 
@@ -89,9 +90,9 @@ INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, 
 ('OfficeSuite', '/soft/office.png', '/soft/off_1.png', '/soft/off_2.png', '/soft/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, true, CURRENT_TIMESTAMP, 1);
 
 -- 4. Insert History
-INSERT INTO history ("user", software) VALUES
-(1, 2), -- Alice viewed GIMP
-(2, 1); -- Bob viewed PhotoEdit Pro
+INSERT INTO history ("user", software, "timestamp") VALUES
+(1, 2, CURRENT_TIMESTAMP), -- Alice viewed GIMP
+(2, 1, CURRENT_TIMESTAMP); -- Bob viewed PhotoEdit Pro
 
 -- 5. Insert Reviews
 INSERT INTO review ("user", software, stars_count, comment, timestamp, report_count) VALUES
