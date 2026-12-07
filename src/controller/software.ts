@@ -32,6 +32,16 @@ export async function getAllSoftware(req: Request, res: Response) {
     const page = Number(req.query.page ?? 1);
     const onlyCurrent = req.query.only_current !== "false";
 
+    let where:{is_current?:boolean, is_open?:boolean} = {};
+    if (req.query.open === "false") {
+      where.is_open = false;
+    } else if (req.query.open === "true") {
+      where.is_open = true;
+    }
+    if (onlyCurrent) {
+      where.is_current = true;
+    }
+
     const skip = (page - 1) * limit;
     const software = await prisma.software.findMany({
       skip: skip,
@@ -39,7 +49,7 @@ export async function getAllSoftware(req: Request, res: Response) {
         id: "asc"
       },
       take: limit,
-      where: onlyCurrent ? { is_current: true } : undefined,
+      where: where,
       omit: {
         picture_path: true,
         screenshot_1_path: true,
