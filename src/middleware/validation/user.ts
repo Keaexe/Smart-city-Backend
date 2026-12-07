@@ -6,6 +6,38 @@ const NAME_MIN_LENGHT = 3;
 const PASSWORD_MIN_LENGHT = 4;
 const PASSWORD_MAX_LENGHT = 128;
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     CreateUserInput:
+ *       type: object
+ *       required: [name, password]
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 50
+ *           description: User name. Leading and trailing whitespace is removed.
+ *           example: Alice
+ *         password:
+ *           type: string
+ *           format: password
+ *           writeOnly: true
+ *           minLength: 4
+ *           maxLength: 128
+ *           description: Password used to authenticate the user.
+ *           example: example-password
+ * 
+ *   requestBodies:
+ *     CreateUserBody:
+ *       description: Credentials used to create a user account.
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/CreateUserInput"
+ */
 const createUserValidator = vine.create(
     vine.object({
         name: vine.string().trim().minLength(NAME_MIN_LENGHT).maxLength(NAME_MAX_LENGHT),
@@ -17,8 +49,38 @@ export const validateCreateUser = withValidation(async (req) => {
     req.body = await createUserValidator.validate(req.body);
 });
 
-
-// profile_picture_path update behavior : Deleted if null, dont change if not present.
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     UpdateUserInput:
+ *       type: object
+ *       description: At least one of name or profile_picture_path must be provided.
+ *       anyOf:
+ *         - required: [name]
+ *         - required: [profile_picture_path]
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 50
+ *           description: New user name. Leading and trailing whitespace is removed.
+ *           example: Alice
+ *         profile_picture_path:
+ *           type: string
+ *           format: uri
+ *           nullable: true
+ *           description: New profile picture URL. Set to null to remove the picture. Omit to keep the current picture.
+ *
+ *   requestBodies:
+ *     UpdateUserBody:
+ *       description: User information to update.
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/UpdateUserInput"
+ */
 const updateUserValidator = vine.create(
     vine.object({
         name: vine
@@ -47,6 +109,18 @@ export const validateUpdateUser = withValidation(async (req) => {
     req.body = data;
 });
 
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     UserId:
+ *       name: id
+ *       in: path
+ *       required: true
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ */
 const userIdValidator = vine.create(
     vine.object({
         id: vine.number().withoutDecimals().min(1),
@@ -70,6 +144,33 @@ export const validateLogin = withValidation(async (req) => {
     req.body = await loginValidator.validate(req.body);
 })
 
+
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     UpdateUserRoleInput:
+ *       type: object
+ *       required: [role]
+ *       properties:
+ *         role:
+ *           type: string
+ *           enum:
+ *            - user
+ *            - moderator
+ *            - admin
+ *           description: Role to assign to the user.
+ *           example: moderator
+ *
+ *   requestBodies:
+ *     UpdateUserRoleBody:
+ *       description: New role to assign to the user.
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/UpdateUserRoleInput"
+ */
 export const roleValidator = vine.create(
     vine.object({
         id: vine.number().withoutDecimals().min(1),

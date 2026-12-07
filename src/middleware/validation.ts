@@ -16,7 +16,7 @@ export const softwareValidator = {
 export const userValidator = {
   validateCreateUser,
   validateUpdateUser,
-  validateId: validateUserId,
+  validateUserId,
   validateRole
 }
 

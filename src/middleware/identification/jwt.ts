@@ -2,6 +2,22 @@ import "dotenv/config";
 import type { Request, Response, NextFunction } from "express";
 import { verify } from "../../utils/jwt.ts";
 import type { Authentication } from "../../types/customTypes.ts";
+import jwt from "jsonwebtoken";
+const {TokenExpiredError} = jwt;
+
+/**
+ * @openapi
+ * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
+ *   responses:
+ *     Unauthorized:
+ *       description: Invalid or missing token.
+ */
 
 export const authJWT = (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.get("Authorization");
@@ -32,6 +48,8 @@ export const authJWT = (req: Request, res: Response, next: NextFunction) => {
 
         req.session = { id, role };
     } catch (error) {
+        if(error instanceof TokenExpiredError) return res.status(401).send("Expired token, please login again.")
+
         console.log(error);
         return res.sendStatus(500);
     }

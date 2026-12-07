@@ -9,7 +9,8 @@
     "resetDB": "npx tsx script/TS/initDB.ts",
     "initPrisma": "npx prisma db pull",
     "start": "npm run build && npm run resetDB && node out/server.js",
-    "build": "npx prisma generate && tsc"
+    "build": "npx prisma generate && tsc",
+    "genDoc": "npx tsx ./swagger/swagger.ts"
   },
   "repository": {
     "type": "git",
@@ -28,9 +29,12 @@
     "@prisma/client": "^6.19.3",
     "@vinejs/vine": "^4.4.0",
     "argon2": "^0.45.2",
+    "errsole": "^2.18.2",
+    "errsole-postgres": "^3.0.0",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "swagger-jsdoc": "^6.3.0"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
@@ -39,6 +43,7 @@
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "@types/swagger-jsdoc": "^6.0.4",
     "copyfiles": "^2.4.1",
     "pg": "^8.23.1",
     "prisma": "^6.19.3",

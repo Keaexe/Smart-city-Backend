@@ -6,6 +6,13 @@ type ValidationAction = (
     req: Request
 ) => Promise<void>;
 
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     ValidationError:
+ *       description: Invalid parameters or values.
+ */
 export function withValidation(action: ValidationAction): RequestHandler {
     return async (req, res, next): Promise<void> => {
         try {
