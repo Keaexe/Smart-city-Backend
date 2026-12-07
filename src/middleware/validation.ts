@@ -7,11 +7,6 @@ import {
   validateRole} from "./validation/user.ts";
 import { validatePagination } from "./validation/pagination.ts";
 
-// if 'e' has a field named message (typescript is being annoying here)
-function errorMessage(e: unknown): string {
-  return typeof e === "object" && e !== null && "message" in e ? String(e.message) : "Invalid request";
-}
-
 export const softwareValidator = {
   get: getSoftValidation,
   update: updateSoftValidation,
