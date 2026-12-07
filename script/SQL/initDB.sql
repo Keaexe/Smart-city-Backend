@@ -28,6 +28,7 @@ CREATE TABLE software(
     long_description varchar NOT NULL,
     is_open boolean NOT NULL,
     is_current boolean NOT NULL,
+    is_validated boolean NOT NULL,
     last_modified timestamp NOT NULL DEFAULT NOW(),
     last_modified_by integer REFERENCES "user"(id) NOT NULL
 );
@@ -84,10 +85,25 @@ INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VA
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
-INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_current, last_modified, last_modified_by) VALUES
-('PhotoEdit Pro', 'images/seed/photoedit.png', 'images/seed/pe_1.png', 'images/seed/pe_2.png', 'images/seed/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, CURRENT_TIMESTAMP, 1),
-('GIMP', 'images/seed/gimp.png', 'images/seed/gimp_1.png', 'images/seed/gimp_2.png', 'images/seed/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, CURRENT_TIMESTAMP, 2),
-('OfficeSuite', 'images/seed/office.png', 'images/seed/off_1.png', 'images/seed/off_2.png', 'images/seed/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, true, CURRENT_TIMESTAMP, 1);
+INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_current, is_validated, last_modified, last_modified_by) VALUES
+('PhotoEdit Pro', 'images/seed/photoedit.png', 'images/seed/pe_1.png', 'images/seed/pe_2.png', 'images/seed/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, true, CURRENT_TIMESTAMP, 1),
+('GIMP', 'images/seed/gimp.png', 'images/seed/gimp_1.png', 'images/seed/gimp_2.png', 'images/seed/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, true, CURRENT_TIMESTAMP, 2),
+('OfficeSuite', 'images/seed/office.png', 'images/seed/off_1.png', 'images/seed/off_2.png', 'images/seed/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, true, true, CURRENT_TIMESTAMP, 1),
+('Adobe Illustrator', 'images/seed/illustrator.png', 'images/seed/illustrator_1.png', 'images/seed/illustrator_2.png', 'images/seed/illustrator_3.png', 'Vector graphics editor', 'Industry standard vector design tool, subscription only.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Inkscape', 'images/seed/inkscape.png', 'images/seed/inkscape_1.png', 'images/seed/inkscape_2.png', 'images/seed/inkscape_3.png', 'Open source vector editor', 'Free and open source vector graphics editor using SVG as its native format.', true, true, true, CURRENT_TIMESTAMP, 2),
+('Adobe Lightroom', 'images/seed/lightroom.png', 'images/seed/lightroom_1.png', 'images/seed/lightroom_2.png', 'images/seed/lightroom_3.png', 'Photo management and RAW editing', 'Proprietary photo organizer and RAW developer, subscription only.', false, true, true, CURRENT_TIMESTAMP, 3),
+('darktable', 'images/seed/darktable.png', 'images/seed/darktable_1.png', 'images/seed/darktable_2.png', 'images/seed/darktable_3.png', 'Open source RAW developer', 'Free and open source photography workflow application and RAW developer.', true, true, true, CURRENT_TIMESTAMP, 2),
+('LibreOffice', 'images/seed/libreoffice.png', 'images/seed/libreoffice_1.png', 'images/seed/libreoffice_2.png', 'images/seed/libreoffice_3.png', 'Open source office suite', 'Free office suite with a word processor, spreadsheets and presentations.', true, true, true, CURRENT_TIMESTAMP, 2),
+('Notion', 'images/seed/notion.png', 'images/seed/notion_1.png', 'images/seed/notion_2.png', 'images/seed/notion_3.png', 'Notes and project management', 'Proprietary all-in-one workspace for notes, wikis and tasks.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Joplin', 'images/seed/joplin.png', 'images/seed/joplin_1.png', 'images/seed/joplin_2.png', 'images/seed/joplin_3.png', 'Open source note taking', 'Free and open source note taking app with Markdown and end-to-end encrypted sync.', true, true, true, CURRENT_TIMESTAMP, 2),
+('Final Cut Pro', 'images/seed/finalcut.png', 'images/seed/finalcut_1.png', 'images/seed/finalcut_2.png', 'images/seed/finalcut_3.png', 'Professional video editor', 'Proprietary video editing software, macOS only.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Kdenlive', 'images/seed/kdenlive.png', 'images/seed/kdenlive_1.png', 'images/seed/kdenlive_2.png', 'images/seed/kdenlive_3.png', 'Open source video editor', 'Free and open source multi-track video editor.', true, true, true, CURRENT_TIMESTAMP, 2),
+('Autodesk Maya', 'images/seed/maya.png', 'images/seed/maya_1.png', 'images/seed/maya_2.png', 'images/seed/maya_3.png', '3D modeling and animation', 'Proprietary 3D computer graphics software used in film and games.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Blender', 'images/seed/blender.png', 'images/seed/blender_1.png', 'images/seed/blender_2.png', 'images/seed/blender_3.png', 'Open source 3D creation suite', 'Free and open source 3D suite: modeling, animation, rendering and video editing.', true, true, true, CURRENT_TIMESTAMP, 2),
+('Slack', 'images/seed/slack.png', 'images/seed/slack_1.png', 'images/seed/slack_2.png', 'images/seed/slack_3.png', 'Team messaging', 'Proprietary messaging platform for teams.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Element', 'images/seed/element.png', 'images/seed/element_1.png', 'images/seed/element_2.png', 'images/seed/element_3.png', 'Open source team messaging', 'Free and open source messaging client for the decentralized Matrix protocol.', true, true, false, CURRENT_TIMESTAMP, 2),
+('Google Chrome', 'images/seed/chrome.png', 'images/seed/chrome_1.png', 'images/seed/chrome_2.png', 'images/seed/chrome_3.png', 'Web browser', 'Proprietary web browser developed by Google.', false, true, true, CURRENT_TIMESTAMP, 3),
+('Firefox', 'images/seed/firefox.png', 'images/seed/firefox_1.png', 'images/seed/firefox_2.png', 'images/seed/firefox_3.png', 'Open source web browser', 'Free and open source web browser developed by Mozilla.', true, false, true, CURRENT_TIMESTAMP, 2);
 
 -- 4. Insert History
 INSERT INTO history ("user", software, "timestamp") VALUES
@@ -103,8 +119,20 @@ INSERT INTO review ("user", software, stars_count, comment, timestamp, report_co
 INSERT INTO software_category (category, software) VALUES
 (1, 1), -- PhotoEdit Pro is Design
 (1, 2), -- GIMP is Design
-(2, 3); -- OfficeSuite is Productivity
+(2, 3), -- OfficeSuite is Productivity
+(1, 4), (1, 5), (1, 6), (1, 7), -- Illustrator, Inkscape, Lightroom, darktable are Design
+(1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), -- video and 3D tools are Design
+(2, 8), (2, 9), (2, 10), -- LibreOffice, Notion, Joplin are Productivity
+(2, 15), (2, 16); -- Slack, Element are Productivity
 
 -- 7. Insert Alternatives
 INSERT INTO alternative (closed_soft, alternative) VALUES
-(1, 2); -- GIMP is an alternative to PhotoEdit Pro
+(1, 2), -- GIMP is an alternative to PhotoEdit Pro
+(4, 5), -- Inkscape -> Illustrator
+(6, 7), -- darktable -> Lightroom
+(3, 8), -- LibreOffice -> OfficeSuite
+(9, 10), -- Joplin -> Notion
+(11, 12), -- Kdenlive -> Final Cut Pro
+(13, 14), -- Blender -> Maya
+(15, 16), -- Element -> Slack
+(17, 18); -- Firefox -> Chrome
