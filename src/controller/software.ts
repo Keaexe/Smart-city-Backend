@@ -1,5 +1,7 @@
 import { type Response, type Request } from "express";
+import { readFile } from "node:fs/promises";
 import prisma from "../database/ORM.js";
+import { mimeTypeFromPath } from "../utils/imageTypes.ts";
 import { type software as Software } from "../generated/prisma/client.js";
 
 export async function getSoftwareByID(req: Request, res: Response) {
@@ -9,11 +11,15 @@ export async function getSoftwareByID(req: Request, res: Response) {
         id: Number(req.params.id)
       }
     })
-    if (software) {
-      res.status(200).json(software);
-    } else {
+    if (!software) {
       res.sendStatus(404);
+      return;
     }
+    const { picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, ...fields } = software;
+    const [picture, screenshot_1, screenshot_2, screenshot_3] = await Promise.all(
+      [picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path].map(readImage)
+    );
+    res.status(200).json({ ...fields, picture, screenshot_1, screenshot_2, screenshot_3 });
   } catch (e) {
     console.error(e);
     res.sendStatus(500);
@@ -33,7 +39,13 @@ export async function getAllSoftware(req: Request, res: Response) {
         id: "asc"
       },
       take: limit,
-      where: onlyCurrent ? { is_current: true } : undefined
+      where: onlyCurrent ? { is_current: true } : undefined,
+      omit: {
+        picture_path: true,
+        screenshot_1_path: true,
+        screenshot_2_path: true,
+        screenshot_3_path: true
+      }
     });
     res.status(200).json(software);
   } catch (e) {
@@ -113,4 +125,16 @@ function getImagesPath(req: Request): ImagesPath | undefined {
     screenshot_2_path: screenshot2.path,
     screenshot_3_path: screenshot3.path
   };
+}
+
+// read an image from disk and return it as a data URL, usable directly in <img src="...">
+// returns null if the file is missing (e.g. seeded rows with fake paths)
+async function readImage(path: string): Promise<string | null> {
+  try {
+    const data = await readFile(path);
+    return `data:${mimeTypeFromPath(path)};base64,${data.toString("base64")}`;
+  } catch (e) {
+    console.error(`could not read image ${path}`, e);
+    return null;
+  }
 }

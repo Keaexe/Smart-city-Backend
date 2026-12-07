@@ -1,17 +1,25 @@
-import multer, { MulterError } from "multer";
+import multer from "multer";
 import { unlink } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { type Request, type Response, type NextFunction } from "express";
+import { IMAGE_EXTENSIONS } from "../utils/imageTypes.ts";
+
+// save files random uuid and the right extension
+const storage = multer.diskStorage({
+  destination: "images/",
+  filename: (_req, file, callback) => callback(null, randomUUID() + IMAGE_EXTENSIONS[file.mimetype])
+});
 
 // configure multer
 const images = multer({
-  dest: "images/",
+  storage,
   limits: {
     fileSize: 5 * 1024 * 1024, // 5 MB per file
     files: 4, // picture + 3 screenshots
     fields: 10, // non-file fields (name, descriptions, is_open, ...)
     parts: 14 // files + fields
   },
-  fileFilter: (_req, file, callback) => callback(null, file.mimetype.startsWith("image/")) // accept only images
+  fileFilter: (_req, file, callback) => callback(null, file.mimetype in IMAGE_EXTENSIONS) // accept only known image types
 });
 
 // req.files is an array (.array/.any) or an object of arrays (.fields)
