@@ -1,17 +1,13 @@
 import { type Request, type Response, type NextFunction } from "express";
 
-export const user = (req : Request, res : Response, next : NextFunction): void => {
-    const session = req.session;
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     Forbidden:
+ *       description: Insuficient permissions.
+ */
 
-    // User isn't connected
-    if (!session) {
-        res.sendStatus(401);
-        return;
-    }
-
-    // All connected users have access to this level of privilege.
-    next();
-};
 
 // Moderateur et admin
 export const moderator = (req: Request, res: Response, next: NextFunction): void => {
