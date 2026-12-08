@@ -115,7 +115,7 @@ export async function createSoftware(req: Request, res: Response) {
   } catch (e) {
     // P2025: prisma error if the software to replace doesn't exist
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
-      res.sendStatus(404);
+      res.status(404).send("The software to replace doesn't exist");
       return;
     }
     console.error(e);
