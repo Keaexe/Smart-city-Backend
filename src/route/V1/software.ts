@@ -9,6 +9,6 @@ const router = Router();
 router.get("/all", paginationValidator, getAllSoftware);
 router.get("/:id", softwareValidator.get, getSoftwareByID);
 router.post("/", authJWT, saveSoftwareImages, multerErrorHandling, softwareValidator.create, createSoftware);
-router.patch("/:id", authJWT, softwareValidator.get, softwareValidator.update, updateSoftware);
+router.patch("/:id", authJWT, saveSoftwareImages, multerErrorHandling, softwareValidator.get, softwareValidator.update, updateSoftware);
 
 export default router;

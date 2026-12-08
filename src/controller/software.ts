@@ -1,5 +1,5 @@
 import { type Response, type Request } from "express";
-import { readFile } from "node:fs/promises";
+import { readFile, unlink } from "node:fs/promises";
 import prisma from "../database/ORM.js";
 import { mimeTypeFromPath } from "../utils/imageTypes.ts";
 import { Prisma, type software as Software } from "../generated/prisma/client.js";
@@ -131,16 +131,30 @@ export async function updateSoftware(req: Request, res: Response) {
     // req.session = {id: 1, role:"user"}; // for debug
     const softwareDraft = req.val as Partial<Pick<Software, "name" | "long_description" | "short_description" | "is_open">>;
     const validated = req.session.role !== "user" && req.query.validate === "true";
+    const newImages = getNewImagesPath(req);
+    const oldImages = await prisma.software.findUnique({
+      where: { id: Number(req.params.id) },
+      select: { logo_path: true, screenshot_1_path: true, screenshot_2_path: true, screenshot_3_path: true }
+    });
     await prisma.software.update({
       data: {
         ...softwareDraft,
+        ...newImages,
         last_modified_by: req.session.id,
-        ...(validated && { is_current: true, is_validated: true })
+        ...(validated && { is_validated: true }) // ...false => undefined
       },
       where: {
         id: Number(req.params.id)
       }
     });
+
+    // delete the replaced files, except the seed images kept in git
+    for (const key of Object.keys(newImages) as (keyof ImagesPath)[]) {
+      const oldPath = oldImages?.[key];
+      if (oldPath) {
+        unlink(oldPath).catch((e) => console.error(`could not delete ${oldPath}`, e));
+      }
+    }
     res.sendStatus(204);
   } catch (e) {
     console.error(e);
@@ -152,20 +166,33 @@ type ImagesPath = Pick<Software, "logo_path" | "screenshot_1_path" | "screenshot
 
 // multer already saved the files on disk, getting their path's
 function getImagesPath(req: Request): ImagesPath | undefined {
-  const images = req.files as Record<string, Express.Multer.File[]> | undefined; // an obj of array of files or undefined
-  const picture = images?.logo?.[0];
+  const images = req.files as Record<string, Express.Multer.File[]> | undefined; // an obj of arrays of files or undefined
+  const logo = images?.logo?.[0];
   const screenshot1 = images?.screenshot_1?.[0];
   const screenshot2 = images?.screenshot_2?.[0];
   const screenshot3 = images?.screenshot_3?.[0];
-  if (!picture || !screenshot1 || !screenshot2 || !screenshot3) {
+  if (!logo || !screenshot1 || !screenshot2 || !screenshot3) {
     return undefined;
   }
   return {
-    logo_path: picture.path,
+    logo_path: logo.path,
     screenshot_1_path: screenshot1.path,
     screenshot_2_path: screenshot2.path,
     screenshot_3_path: screenshot3.path
   };
+}
+
+// only the images sent in the request, e.g. { logo_path: "images/<uuid>.png" }
+function getNewImagesPath(req: Request): Partial<ImagesPath> {
+  const images = req.files as Record<string, Express.Multer.File[]> | undefined;
+  const paths: Partial<ImagesPath> = {};
+  for (const field of ["logo", "screenshot_1", "screenshot_2", "screenshot_3"] as const) {
+    const file = images?.[field]?.[0];
+    if (file) {
+      paths[`${field}_path`] = file.path;
+    }
+  }
+  return paths;
 }
 
 // read an image from disk and return it as a data URL, usable directly in <img src="...">
