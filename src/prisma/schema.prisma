@@ -18,15 +18,15 @@ model category {
 model software {
   id                                                     Int                 @id @default(autoincrement())
   name                                                   String              @db.VarChar
-  picture_path                                           String              @db.VarChar
+  logo_path                                              String              @db.VarChar
   screenshot_1_path                                      String              @db.VarChar
   screenshot_2_path                                      String              @db.VarChar
   screenshot_3_path                                      String              @db.VarChar
   short_description                                      String              @db.VarChar
   long_description                                       String              @db.VarChar
   is_open                                                Boolean
-  is_active                                              Boolean             @default(false)
-  is_validated                                           Boolean             @default(false)
+  is_current                                             Boolean
+  is_validated                                           Boolean
   last_modified                                          DateTime            @default(now()) @db.Timestamp(6)
   last_modified_by                                       Int
   alternative_alternative_alternativeTosoftware          alternative[]       @relation("alternative_alternativeTosoftware")
@@ -85,4 +85,51 @@ model software_category {
   software                                      Int
   category_software_category_categoryTocategory category @relation("software_category_categoryTocategory", fields: [category], references: [id], onDelete: NoAction, onUpdate: NoAction)
   software_software_category_softwareTosoftware software @relation("software_category_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model errsole_config {
+  id    BigInt @id @default(autoincrement())
+  key   String @unique @db.VarChar(255)
+  value String
+}
+
+model errsole_logs_v3 {
+  id          BigInt                   @id @default(autoincrement())
+  hostname    String?                  @db.VarChar(63)
+  pid         Int?
+  source      String?                  @db.VarChar(31)
+  timestamp   DateTime?                @default(now()) @db.Timestamptz(6)
+  level       String?                  @default("info") @db.VarChar(31)
+  message     String?
+  message_tsv Unsupported("tsvector")? @default(dbgenerated("to_tsvector('english'::regconfig, message)"))
+  meta        String?
+  errsole_id  BigInt?
+
+  @@index([errsole_id], map: "idx_errsole_logs_v3_errsole_id")
+  @@index([hostname], map: "idx_errsole_logs_v3_hostname")
+  @@index([hostname, source, level, timestamp, id], map: "idx_errsole_logs_v3_hostname_source_level_timestamp_id")
+  @@index([hostname, timestamp, id], map: "idx_errsole_logs_v3_hostname_timestamp_id")
+  @@index([message_tsv], map: "idx_errsole_logs_v3_message_tsv", type: Gin)
+  @@index([source, level, timestamp, id], map: "idx_errsole_logs_v3_source_level_timestamp_id")
+  @@index([timestamp, id], map: "idx_errsole_logs_v3_timestamp_id")
+}
+
+model errsole_notifications {
+  id             BigInt    @id @default(autoincrement())
+  errsole_id     BigInt?
+  hostname       String?   @db.VarChar(255)
+  hashed_message String?   @db.VarChar(255)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime? @default(now()) @db.Timestamptz(6)
+
+  @@index([created_at], map: "idx_errsole_notifications_created_at")
+  @@index([hostname, hashed_message, created_at], map: "idx_errsole_notifications_hostname_hashed_message_created_at")
+}
+
+model errsole_users {
+  id              BigInt  @id @default(autoincrement())
+  name            String? @db.VarChar(255)
+  email           String  @unique @db.VarChar(255)
+  hashed_password String  @db.VarChar(255)
+  role            String  @db.VarChar(255)
 }

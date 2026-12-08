@@ -3,4 +3,6 @@
 node_modules
 out
 src/generated
-uploads
+# uploaded images (seed images are kept)
+images/*
+!images/seed/

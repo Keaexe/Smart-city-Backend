@@ -17,5 +17,6 @@ export const env = {
   DB_URL: envToString("DB_URL"),
   DB_NAME: envToString("DB_NAME"),
   DB_PASSWORD: envToString("DB_PASSWORD"),
-  DB_PORT: Number(envToString("DB_PORT"))
+  DB_PORT: Number(envToString("DB_PORT")),
+  CORS_ORIGIN: envToString("CORS_ORIGIN")
 }

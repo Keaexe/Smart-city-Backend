@@ -333,7 +333,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
         res.sendStatus(401);
         return
     }
-    const id = req.route.path === "/me" ? req.session.id : req.params.id; 
+    const id = req.route.path === "/me" ? req.session.id : req.params.id;
 
     try {
         const userId = Number(id);
@@ -341,7 +341,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
 
         if (userId === DELETED_USER_ID) {
             res.status(409).json({
-                message: "Protected accound.",
+                message: "Protected account.",
             });
             return;
         }
@@ -547,7 +547,7 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
                 timestamp: "asc",
             },
             where:{
-                user: Number(id) 
+                user: Number(id)
             },
             include:{
                 software_history_softwareTosoftware: true,

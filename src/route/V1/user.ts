@@ -26,7 +26,7 @@ const router = Router();
  *       '403':
  *         $ref: "#/components/responses/Forbidden"
  */
-router.get("/", authJWT, admin, paginationValidator.validatePagination, getAllUsers);
+router.get("/", authJWT, admin, paginationValidator, getAllUsers);
 /**
  * @openapi
  * /api/v1/user/me:
@@ -65,7 +65,7 @@ router.get("/me/history", authJWT, getUserHistory);
  *         $ref: "#/components/responses/UserNotFound"
  */
 router.get("/:id", authJWT, userValidator.validateUserId, getUserById);
-router.get("/:id/history", authJWT, moderator, userValidator.validateUserId, paginationValidator.validatePagination, getUserHistory);
+router.get("/:id/history", authJWT, moderator, userValidator.validateUserId, paginationValidator, getUserHistory);
 
 
 /**
