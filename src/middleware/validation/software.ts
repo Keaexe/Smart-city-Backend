@@ -2,7 +2,7 @@ import vine from '@vinejs/vine'
 import { withValidation } from './util.ts';
 
 const getValidator = vine.create(vine.object({
-  id: vine.number()
+  id: vine.number().positive().withoutDecimals()
 }));
 
 const createValidator = vine.create(vine.object({
@@ -10,14 +10,13 @@ const createValidator = vine.create(vine.object({
   long_description: vine.string(),
   short_description: vine.string(),
   is_open: vine.boolean(),
-  is_current: vine.boolean()
 }));
 
 const updateValidator = vine.create(vine.object({
   name: vine.string().optional(),
   long_description: vine.string().optional(),
   short_description: vine.string().optional(),
-  is_open: vine.boolean().optional()
+  is_open: vine.boolean().optional(),
 }));
 
 export const getSoftValidation = withValidation(

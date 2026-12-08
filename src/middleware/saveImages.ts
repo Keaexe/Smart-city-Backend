@@ -44,7 +44,7 @@ function removeFilesOnFailure(req: Request, res: Response, next: NextFunction) {
 export const saveSoftwareImages = [
   removeFilesOnFailure,
   images.fields([
-    { name: "picture", maxCount: 1 },
+    { name: "logo", maxCount: 1 },
     { name: "screenshot_1", maxCount: 1 },
     { name: "screenshot_2", maxCount: 1 },
     { name: "screenshot_3", maxCount: 1 }

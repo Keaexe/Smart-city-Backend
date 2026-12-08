@@ -20,7 +20,7 @@ DROP TABLE IF EXISTS software CASCADE;
 CREATE TABLE software(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name varchar NOT NULL,
-    picture_path varchar NOT NULL,
+    logo_path varchar NOT NULL,
     screenshot_1_path varchar NOT NULL,
     screenshot_2_path varchar NOT NULL,
     screenshot_3_path varchar NOT NULL,
@@ -85,7 +85,7 @@ INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VA
 
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
-INSERT INTO software (name, picture_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_current, is_validated, last_modified, last_modified_by) VALUES
+INSERT INTO software (name, logo_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_current, is_validated, last_modified, last_modified_by) VALUES
 ('PhotoEdit Pro', 'images/seed/photoedit.png', 'images/seed/pe_1.png', 'images/seed/pe_2.png', 'images/seed/pe_3.png', 'Closed source editor', 'A very expensive and closed source photo editing tool.', false, true, true, CURRENT_TIMESTAMP, 1),
 ('GIMP', 'images/seed/gimp.png', 'images/seed/gimp_1.png', 'images/seed/gimp_2.png', 'images/seed/gimp_3.png', 'Open source editor', 'A free and open source alternative for photo editing.', true, true, true, CURRENT_TIMESTAMP, 2),
 ('OfficeSuite', 'images/seed/office.png', 'images/seed/off_1.png', 'images/seed/off_2.png', 'images/seed/off_3.png', 'Office tools', 'Proprietary office productivity suite.', false, true, true, CURRENT_TIMESTAMP, 1),
