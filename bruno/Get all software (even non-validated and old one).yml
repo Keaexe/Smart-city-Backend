@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:3000/API/V1/software/all?only_current=false
+  url: http://localhost:3000/API/V1/software/search?only_current=false
   params:
     - name: only_current
       value: "false"
