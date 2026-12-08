@@ -136,6 +136,12 @@ export async function updateSoftware(req: Request, res: Response) {
       where: { id: Number(req.params.id) },
       select: { logo_path: true, screenshot_1_path: true, screenshot_2_path: true, screenshot_3_path: true }
     });
+    // if no old image => the software doesn't exist => 404
+    if (!oldImages) {
+      res.sendStatus(404);
+      return;
+    }
+    
     await prisma.software.update({
       data: {
         ...softwareDraft,
@@ -148,7 +154,7 @@ export async function updateSoftware(req: Request, res: Response) {
       }
     });
 
-    // delete the replaced files, except the seed images kept in git
+    // delete the replaced files
     for (const key of Object.keys(newImages) as (keyof ImagesPath)[]) {
       const oldPath = oldImages?.[key];
       if (oldPath) {
