@@ -26,13 +26,16 @@ export async function getSoftwareByID(req: Request, res: Response) {
   }
 }
 
-export async function getAllSoftware(req: Request, res: Response) {
+export async function getSoftware(req: Request, res: Response) {
   try {
     const limit = Number(req.query.limit || 10);
     const page = Number(req.query.page || 1);
     const onlyCurrent = req.query.only_current !== "false";
 
-    let where:{is_current?:boolean, is_open?:boolean} = {};
+    let where: Prisma.softwareWhereInput = {};
+    if ((typeof req.query.name) === "string") {
+      where.name = { contains: req.query.name.trim(), mode: "insensitive" };
+    }
     if (req.query.open === "false") {
       where.is_open = false;
     } else if (req.query.open === "true") {
