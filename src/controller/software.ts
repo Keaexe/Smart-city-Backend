@@ -28,8 +28,8 @@ export async function getSoftwareByID(req: Request, res: Response) {
 
 export async function getAllSoftware(req: Request, res: Response) {
   try {
-    const limit = Number(req.query.limit ?? 10);
-    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit || 10);
+    const page = Number(req.query.page || 1);
     const onlyCurrent = req.query.only_current !== "false";
 
     let where:{is_current?:boolean, is_open?:boolean} = {};
@@ -57,6 +57,10 @@ export async function getAllSoftware(req: Request, res: Response) {
         screenshot_3_path: true
       }
     });
+    if (software.length === 0) {
+      res.status(404).send("No more software");
+      return;
+    }
     res.status(200).json(software);
   } catch (e) {
     console.error(e);
@@ -141,7 +145,7 @@ export async function updateSoftware(req: Request, res: Response) {
       res.sendStatus(404);
       return;
     }
-    
+
     await prisma.software.update({
       data: {
         ...softwareDraft,
