@@ -1,0 +1,58 @@
+info:
+  name: Create and replace software
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:3000/API/V1/software?replace=1&validate=true
+  params:
+    - name: replace
+      value: "1"
+      type: query
+    - name: validate
+      value: "true"
+      type: query
+  body:
+    type: multipart-form
+    data:
+      - name: name
+        type: text
+        value: Cool app
+      - name: long_description
+        type: text
+        value: https://www.youtube.com/watch?v=E4WlUXrJgy4
+      - name: short_description
+        type: text
+        value: blahblah
+      - name: is_open
+        type: text
+        value: "true"
+      - name: logo
+        type: file
+        value:
+          - /home/po/Pictures/Fun/is-grievous-mechanical-body-an-advantage-or-disadvantage-v0-kya647tjf9yh1.jpeg
+        contentType: image/jpeg
+      - name: screenshot_1
+        type: file
+        value:
+          - /home/po/Pictures/Fun/Gemini_Generated_Image_8scnay8scnay8scn (Edited).png
+        contentType: image/png
+      - name: screenshot_2
+        type: file
+        value:
+          - /home/po/Pictures/Miscellaneous/minecraft-1-18-couche-minerai.jpg
+        contentType: image/jpeg
+      - name: screenshot_3
+        type: file
+        value:
+          - /home/po/Pictures/Work/Linus/Untitled2.png
+        contentType: image/png
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,27 @@
+info:
+  name: Update software
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: http://localhost:3000/API/V1/software/1
+  body:
+    type: multipart-form
+    data:
+      - name: name
+        type: text
+        value: Something
+      - name: logo
+        type: file
+        value:
+          - /home/po/Pictures/Icons/Mono/CEMU.png
+        contentType: image/png
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
