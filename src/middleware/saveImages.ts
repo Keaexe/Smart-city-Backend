@@ -60,3 +60,12 @@ export function multerErrorHandling(
   }
   next(err);
 }
+// admin creer une categorie, il doit pouvoir envoye une image qui sert a etre une icone
+// l'icône de catégorie : une image, champ nommé « icon »
+//multer va recuperer le fichier envoye par le client ( proposition)
+// removeFilesOnFailure (sert à supprimer le fichier enregistré si une erreur survient pendant le traitement de la requête)
+export const saveCategoryIcon = [
+  removeFilesOnFailure,
+  images.fields([{ name: "icon", maxCount: 1 }]) // partie qui configure la réception de l'image
+  // le client doit envoyer un seul fichier (max 1 ), dans un champ nommé exactement icon.
+];
