@@ -1,3 +1,4 @@
+import { validateCategoryId, validateCreateCategory, validateUpdateCategory } from "./validation/category.ts";
 import { createSoftValidation, getSoftValidation, updateSoftValidation } from "./validation/software.ts";
 import {
   validateCreateUser,
@@ -19,6 +20,11 @@ export const userValidator = {
   validateUserId,
   validateRole
 }
+export const categoryValidator = {
+  validateCategoryId,
+  validateCreateCategory,
+  validateUpdateCategory
+};
 
 export const paginationValidator = validatePagination;
 
