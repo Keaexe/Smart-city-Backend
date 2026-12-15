@@ -12,6 +12,17 @@ export const softwareValidator = {
   update: updateSoftValidation,
   create: createSoftValidation
 };
+import {
+  validateAlternativeId,
+  validateCreateAlternative,
+  validateUpdateAlternative
+} from "./validation/alternative.ts";
+
+export const alternativeValidator = {
+  validateAlternativeId,
+  validateCreateAlternative,
+  validateUpdateAlternative
+};
 
 export const userValidator = {
   validateCreateUser,
@@ -25,3 +36,4 @@ export const paginationValidator = validatePagination;
 export const loginValidator = {
   validateLogin
 }
+
