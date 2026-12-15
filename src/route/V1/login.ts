@@ -4,6 +4,6 @@ import { login } from "../../controller/login.ts";
 
 const router = Router();
 
-router.post("/login", loginValidator.validateLogin, login)
+router.post("/", loginValidator.validateLogin, login)
 
 export default router;
