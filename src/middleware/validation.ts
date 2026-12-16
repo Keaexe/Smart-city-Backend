@@ -19,6 +19,12 @@ import {
   validateUpdateAlternative
 } from "./validation/alternative.ts";
 
+import {
+  validateReviewId,
+  validateCreateReview,
+  validateUpdateReview,
+  validateRanking } from "./validation/review.ts";
+
 export const alternativeValidator = {
   validateAlternativeId,
   validateCreateAlternative,
@@ -36,6 +42,13 @@ export const categoryValidator = {
   validateCreateCategory,
   validateUpdateCategory
 };
+
+export const reviewValidator = {
+  id: validateReviewId,
+  create: validateCreateReview,
+  update: validateUpdateReview,
+  ranking: validateRanking
+}
 
 export const paginationValidator = validatePagination;
 
