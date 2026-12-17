@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { admin, moderator } from '../../middleware/authentication/mustBe.ts';
 import { userValidator, paginationValidator } from '../../middleware/validation.ts';
-import { getUserById, addUser, getAllUsers, getMe, updateUser, deleteUser, updateUserRole, getUserHistory } from '../../controller/user.ts';
+import { getUserById, addUser, getAllUsers, getMe, updateUser, deleteUser, updateUserRole, getUserHistory, getHistory, addHistory, deleteHistoryItem, clearHistory } from '../../controller/user.ts';
 import { authJWT } from '../../middleware/identification/jwt.ts';
 
 const router = Router();
@@ -43,7 +43,18 @@ router.get("/", authJWT, admin, paginationValidator, userValidator.validateUserS
  *         $ref: "#/components/responses/Unauthorized"
  */
 router.get("/me", authJWT, getMe);
-router.get("/me/history", authJWT, getUserHistory);
+
+// Pretty sure that an history shouldn't be PACTH/UPDATE
+router.get("/history", authJWT, moderator, paginationValidator, userValidator.validateUserSearch, getHistory)
+router.post("/history", authJWT, addHistory);
+
+router.get("/me/history", authJWT, paginationValidator, getUserHistory);
+router.delete("/me/history", authJWT, clearHistory);
+// Only a user itself can delete its own history.
+// Note that the history will be anonymous after the deletion of an user, since it is merged with the protected "DELETE" user account.
+router.delete("/me/history/:id",authJWT, userValidator.validateHistoryId, deleteHistoryItem);
+router.get("/:id/history", authJWT, moderator,  userValidator.validateUserId, paginationValidator, getUserHistory);
+
 
 /**
  * @openapi

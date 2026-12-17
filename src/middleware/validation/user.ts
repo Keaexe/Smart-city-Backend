@@ -178,6 +178,16 @@ export const roleValidator = vine.create(
     })
 )
 
+export const validateRole = withValidation(async (req) => {
+
+        const data = {
+            id: req.params.id,
+            role: req.body.role
+        }
+        await roleValidator.validate(data);
+
+})
+
 /**
  * @openapi
  * components:
@@ -203,12 +213,13 @@ export const validateUserSearch = withValidation(async (req) => {
   await userSearchValidator.validate(req.query);
 });
 
-export const validateRole = withValidation(async (req) => {
+// Same as userId validator. Worth refactoring or delete later.
+const historyIdValidator = vine.create(
+    vine.object({
+        id: vine.number().withoutDecimals().min(1),
+    })
+);
 
-        const data = {
-            id: req.params.id,
-            role: req.body.role
-        }
-        await roleValidator.validate(data);
-
-})
+export const validateHistoryId = withValidation(async (req) => {
+    await historyIdValidator.validate(req.params);
+});
