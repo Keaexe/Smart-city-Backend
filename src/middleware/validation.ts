@@ -47,12 +47,12 @@ export const categoryValidator = {
   validateUpdateCategory
 };
 
-/*export const reviewValidator = {
+export const reviewValidator = {
   id: validateReviewId,
   create: validateCreateReview,
   update: validateUpdateReview,
   ranking: validateRanking
-}*/
+}
 
 export const paginationValidator = validatePagination;
 
