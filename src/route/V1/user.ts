@@ -18,6 +18,7 @@ const router = Router();
  *     parameters:
  *       - $ref: "#/components/parameters/Page"
  *       - $ref: "#/components/parameters/Limit"
+ *       - $ref: "#/components/parameters/SearchedName"
  *     responses:
  *       '200':
  *         $ref: "#/components/responses/UserListResponse"
@@ -26,7 +27,7 @@ const router = Router();
  *       '403':
  *         $ref: "#/components/responses/Forbidden"
  */
-router.get("/", authJWT, admin, paginationValidator, getAllUsers);
+router.get("/", authJWT, admin, paginationValidator, userValidator.validateUserSearch, getAllUsers);
 /**
  * @openapi
  * /api/v1/user/me:
