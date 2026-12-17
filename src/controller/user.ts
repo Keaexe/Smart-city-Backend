@@ -4,6 +4,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 
 import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
+import { readImage } from "./software.ts";
 
 
 /**
@@ -653,9 +654,24 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
         });
 
         const total = await prisma.history.count({where});
+        
+        const formattedHistory = [];
+
+        for(const entry of fullHistory){
+            const software = entry.software_history_softwareTosoftware;
+            const logoBase64 = await readImage(software.logo_path);
+
+            formattedHistory.push({
+                ...entry,
+                software_history_softwareTosoftware: {
+                ...software,
+                logo: logoBase64,
+                },
+            });
+        }
 
         res.status(200).json({
-            data: {history: fullHistory},
+            data: {history: formattedHistory},
             pagination: {
                 page,
                 limit,

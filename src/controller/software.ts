@@ -210,7 +210,7 @@ function getNewImagesPath(req: Request): Partial<ImagesPath> {
 
 // read an image from disk and return it as a data URL, usable directly in <img src="...">
 // returns null if the file is missing (e.g. seeded rows with fake paths)
-async function readImage(path: string): Promise<string | null> {
+export async function readImage(path: string): Promise<string | null> {
   try {
     const data = await readFile(path);
     return `data:${mimeTypeFromPath(path)};base64,${data.toString("base64")}`;
