@@ -13,7 +13,8 @@ http:
         "name":"JohnDoe",
         "password": "password"
       }
-  auth: inherit
+  auth:
+    type: bearer
 
 settings:
   encodeUrl: true
