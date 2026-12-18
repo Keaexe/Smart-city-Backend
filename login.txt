@@ -1,3 +1,11 @@
 Admin :
 username: JohnDoe
 password: password
+
+Moderator:
+username: moderator
+password: password
+
+User:
+username: user
+password: password
