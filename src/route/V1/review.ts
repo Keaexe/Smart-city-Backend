@@ -11,7 +11,7 @@ import {
     getReviewsBySoftware,
     updateReview,
     getRanking,
-
+    reportReview,
 } from "../../controller/review.ts";
 
 const router = Router();
@@ -30,6 +30,9 @@ router.get("/:id", authJWT, reviewValidator.id, getReviewById);
 
 // User connecté : ajoute une note (0.5 à 5 étoiles) + un commentaire
 router.post("/", authJWT, reviewValidator.create, createReview);
+
+// User connecté : signale un avis inapproprié (report_count + 1)
+router.post("/:id/report", authJWT, reviewValidator.id, reportReview);
 
 router.patch("/:id", authJWT, reviewValidator.id, reviewValidator.update, updateReview);
 router.delete("/:id", authJWT, reviewValidator.id, deleteReview);
