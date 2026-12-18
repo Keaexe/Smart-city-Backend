@@ -1,3 +1,4 @@
+// This is human code that have been refactored by claude opus 5.5
 import { type Response, type Request } from "express";
 import { unlink } from "node:fs/promises";
 import prisma from "../database/ORM.js";
@@ -10,6 +11,7 @@ type DraftContent = Pick<SoftwareDraft, "name" | "short_description" | "long_des
 
 const IMAGE_FIELDS = ["logo", "screenshot_1", "screenshot_2", "screenshot_3"] as const;
 const IMAGE_PATHS = ["logo_path", "screenshot_1_path", "screenshot_2_path", "screenshot_3_path"] as const;
+const DRAFT_KEYS = ["name", "short_description", "long_description", "is_open", ...IMAGE_PATHS] as const;
 
 export async function getSoftwareByID(req: Request, res: Response) {
   try {
@@ -22,7 +24,7 @@ export async function getSoftwareByID(req: Request, res: Response) {
       return;
     }
     const { id: draftId, software: _software, ...draft } = software.draft;
-    res.status(200).json({ id: software.id, current_draft: draftId, is_current: true, ...(await withImages(draft)) });
+    res.status(200).json({ id: software.id, current_draft: draftId, is_current: true, ...(await getB64Image(draft)) });
 
     if (req.session) {
       await prisma.history.create({
@@ -34,8 +36,7 @@ export async function getSoftwareByID(req: Request, res: Response) {
       });
     }
   } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
+    serverError(res, e);
   }
 }
 
@@ -50,10 +51,9 @@ export async function getDraftByID(req: Request, res: Response) {
       return;
     }
     const { current_of: currentOf, ...fields } = draft;
-    res.status(200).json({ ...(await withImages(fields)), is_current: currentOf !== null });
+    res.status(200).json({ ...(await getB64Image(fields)), is_current: currentOf !== null });
   } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
+    serverError(res, e);
   }
 }
 
@@ -70,10 +70,8 @@ export async function searchSoftware(req: Request, res: Response) {
     if ((typeof req.query.name) === "string") {
       where.name = { contains: req.query.name.trim(), mode: "insensitive" };
     }
-    if (req.query.open === "false") {
-      where.is_open = false;
-    } else if (req.query.open === "true") {
-      where.is_open = true;
+    if (req.query.open === "true" || req.query.open === "false") {
+      where.is_open = req.query.open === "true";
     }
 
     const drafts = await prisma.software_draft.findMany({
@@ -89,8 +87,7 @@ export async function searchSoftware(req: Request, res: Response) {
     }
     res.status(200).json(drafts);
   } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
+    serverError(res, e);
   }
 }
 
@@ -101,10 +98,10 @@ export async function createDraft(req: Request, res: Response) {
       res.sendStatus(401);
       return;
     }
-    const { software: softwareId, ...fields } = req.val as Partial<DraftContent> & { software?: number };
+    const { software: softwareId = null, ...fields } = req.val as Partial<DraftContent> & { software?: number };
 
     let base: SoftwareDraft | undefined;
-    if (softwareId !== undefined) {
+    if (softwareId !== null) {
       const software = await prisma.software.findUnique({
         where: { id: softwareId },
         include: { draft: true }
@@ -116,23 +113,17 @@ export async function createDraft(req: Request, res: Response) {
       base = software.draft;
     }
 
-    const content: Partial<DraftContent> = {
-      name: fields.name ?? base?.name,
-      short_description: fields.short_description ?? base?.short_description,
-      long_description: fields.long_description ?? base?.long_description,
-      is_open: fields.is_open ?? base?.is_open,
-      ...pick(base, IMAGE_PATHS),
-      ...getNewImagesPath(req)
-    };
-    const missing = Object.entries(content).filter(([, value]) => value === undefined).map(([key]) => key);
+    const given: Partial<DraftContent> = { ...fields, ...getNewImagesPath(req) };
+    const content = Object.fromEntries(DRAFT_KEYS.map((key) => [key, given[key] ?? base?.[key]])) as DraftContent;
+    const missing = DRAFT_KEYS.filter((key) => content[key] === undefined);
     if (missing.length > 0) {
       res.status(400).send(`Missing fields for a new software: ${missing.join(", ")}`);
       return;
     }
 
-    const validate = req.query.validate === "true";
-    if (validate && req.session.role === "user") {
-      res.status(403).send("Only a moderator or an admin can validate a draft");
+    const forbidden = checkValidation(req);
+    if (forbidden) {
+      res.status(403).send(forbidden);
       return;
     }
 
@@ -140,21 +131,20 @@ export async function createDraft(req: Request, res: Response) {
     const created = await prisma.$transaction(async (tx) => {
       const draft = await tx.software_draft.create({
         data: {
-          ...(content as DraftContent),
-          software: softwareId ?? null,
+          ...content,
+          software: softwareId,
           created_by: userId,
           last_modified_by: userId
         },
         select: { id: true }
       });
-      const software = validate ? await promoteDraft(tx, draft.id, softwareId ?? null) : softwareId ?? null;
+      const software = req.query.validate === "true" ? await promoteDraft(tx, draft.id, softwareId) : softwareId;
       return { id: draft.id, software };
     });
 
     res.status(201).json(created);
   } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
+    serverError(res, e);
   }
 }
 
@@ -170,14 +160,9 @@ export async function updateDraft(req: Request, res: Response) {
       res.sendStatus(404);
       return;
     }
-    const forbidden = checkDraftOwnership(req.session, draft);
+    const forbidden = checkDraftOwnership(req.session, draft) ?? checkValidation(req);
     if (forbidden) {
       res.status(403).send(forbidden);
-      return;
-    }
-    const validate = req.query.validate === "true";
-    if (validate && req.session.role === "user") {
-      res.status(403).send("Only a moderator or an admin can validate a draft");
       return;
     }
 
@@ -195,7 +180,7 @@ export async function updateDraft(req: Request, res: Response) {
           last_modified_by: userId
         }
       });
-      if (validate) {
+      if (req.query.validate === "true") {
         await promoteDraft(tx, id, draft.software);
       }
     });
@@ -203,10 +188,7 @@ export async function updateDraft(req: Request, res: Response) {
 
     await deleteImagesIfUnused((Object.keys(newImages) as (keyof ImagesPath)[]).map((key) => draft[key]));
   } catch (e) {
-    console.error(e);
-    if (!res.headersSent) {
-      res.sendStatus(500);
-    }
+    serverError(res, e);
   }
 }
 
@@ -240,10 +222,7 @@ export async function deleteDraft(req: Request, res: Response) {
 
     await deleteImagesIfUnused(IMAGE_PATHS.map((key) => draft[key]));
   } catch (e) {
-    console.error(e);
-    if (!res.headersSent) {
-      res.sendStatus(500);
-    }
+    serverError(res, e);
   }
 }
 
@@ -276,10 +255,7 @@ export async function deleteSoftware(req: Request, res: Response) {
 
     await deleteImagesIfUnused(drafts.flatMap((draft) => IMAGE_PATHS.map((key) => draft[key])));
   } catch (e) {
-    console.error(e);
-    if (!res.headersSent) {
-      res.sendStatus(500);
-    }
+    serverError(res, e);
   }
 }
 
@@ -293,6 +269,21 @@ function checkDraftOwnership(session: Authentication, draft: SoftwareDraft): str
   }
   if (draft.is_validated) {
     return "This draft has already been validated, create a new draft to propose changes";
+  }
+}
+
+// ?validate=true is reserved to moderators and admins
+function checkValidation(req: Request): string | undefined {
+  if (req.query.validate === "true" && req.session?.role === "user") {
+    return "Only a moderator or an admin can validate a draft";
+  }
+}
+
+// the response may already be sent when the error happens after it (history, image cleanup)
+function serverError(res: Response, e: unknown) {
+  console.error(e);
+  if (!res.headersSent) {
+    res.sendStatus(500);
   }
 }
 
@@ -311,7 +302,8 @@ async function promoteDraft(tx: Prisma.TransactionClient, draftId: number, softw
   return softwareId;
 }
 
-async function withImages<T extends ImagesPath>(draft: T) {
+// replaces the 4 image paths of a draft by the images themselves (base64 data URLs, null if the file is missing),
+async function getB64Image<T extends ImagesPath>(draft: T) {
   const { logo_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, ...fields } = draft;
   const [logo, screenshot_1, screenshot_2, screenshot_3] = await Promise.all(
     [logo_path, screenshot_1_path, screenshot_2_path, screenshot_3_path].map(readImage)
@@ -322,9 +314,6 @@ async function withImages<T extends ImagesPath>(draft: T) {
 // drafts of the same software share their images, seed images are reused by resetDB
 async function deleteImagesIfUnused(paths: string[]) {
   for (const path of new Set(paths)) {
-    if (path.startsWith("images/seed/")) {
-      continue;
-    }
     const used = await prisma.software_draft.count({
       where: { OR: IMAGE_PATHS.map((key) => ({ [key]: path })) }
     });
@@ -332,14 +321,6 @@ async function deleteImagesIfUnused(paths: string[]) {
       unlink(path).catch((e) => console.error(`could not delete ${path}`, e));
     }
   }
-}
-
-function pick<T extends object, K extends keyof T>(obj: T | undefined, keys: readonly K[]): Partial<Pick<T, K>> {
-  const result: Partial<Pick<T, K>> = {};
-  for (const key of keys) {
-    result[key] = obj?.[key];
-  }
-  return result;
 }
 
 function getNewImagesPath(req: Request): Partial<ImagesPath> {
