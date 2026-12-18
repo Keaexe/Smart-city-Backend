@@ -4,6 +4,26 @@ import prisma from "../database/ORM.ts";
 import { imageUrl } from "../utils/imageUrl.ts";
 
 
+
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Category:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           minimum: 1
+ *           example: 5
+ *         name:
+ *           type: string
+ *           example: Design
+ *         icon:
+ *           type: string
+ *           nullable: true
+ */
+
 // GET /category : liste paginee des catégories
 // recupere la liste de categorie enregistrees dans la bd avec une pagination
 export async function getAllCategories(req: Request, res: Response) {
@@ -34,6 +54,20 @@ export async function getAllCategories(req: Request, res: Response) {
     }
 }
 
+
+/**
+ * @openapi
+ * components:
+ *   responses:
+ *     CategoryResponse:
+ *       description: Category data
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/Category"
+ *     CategoryNotFound:
+ *       description: Category not found.
+ */
 // GET /category/:id : recupere une seule catégorie à partir de son identifiant qui est dans l'url
 export async function getCategoryById(req: Request, res: Response) {
     try { // on utilise prisma pour recherhcer dans la db la categorie correspondant a l'id

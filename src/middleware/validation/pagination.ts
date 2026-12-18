@@ -4,6 +4,30 @@ import { withValidation } from "./util.ts";
 /**
  * @openapi
  * components:
+ *   schemas:
+ *     Pagination:
+ *       type: object
+ *       required: [page, limit, total, totalPages]
+ *       properties:
+ *         page:
+ *           type: integer
+ *           minimum: 1
+ *           example: 1
+ *         limit:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           example: 10
+ *         total:
+ *           type: integer
+ *           minimum: 0
+ *           description: Total number of items across all pages.
+ *           example: 42
+ *         totalPages:
+ *           type: integer
+ *           minimum: 0
+ *           description: Total number of pages.
+ *           example: 5
  *   parameters:
  *     Page:
  *       name: page

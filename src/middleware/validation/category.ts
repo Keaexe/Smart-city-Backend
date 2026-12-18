@@ -4,6 +4,18 @@ import { withValidation } from "./util.ts";
 const NAME_MIN_LENGTH = 2;
 const NAME_MAX_LENGTH = 100; // meme limite dans la bd
 
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     CategoryId:
+ *       name: id
+ *       in: path
+ *       required: true
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ */
 // id dans l'url : /category/3 (exemple)
 // on vérifie que l'id present dans url est un nombre entier superieur ou egale a 1 pour qu'il correspond a un id valide
 const categoryIdValidator = vine.create(
@@ -12,6 +24,34 @@ const categoryIdValidator = vine.create(
     })
 );
 
+
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     CreateCategoryInput:
+ *       type: object
+ *       required: [name]
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 2
+ *           maxLength: 100
+ *           description: Category name.
+ *           example: Design
+ *         icon:
+ *          type: string
+ *          format: binary
+ * 
+ *   requestBodies:
+ *     CreateCategoryBody:
+ *       description: Create a category from its name.
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             $ref: "#/components/schemas/CreateCategoryInput"
+ */
 // creation : verifie que le nom de la nouvelle catgorie est obligatoire et valide
 const createCategoryValidator = vine.create(
     vine.object({

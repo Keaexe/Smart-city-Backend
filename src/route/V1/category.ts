@@ -18,6 +18,24 @@ const router = Router(); // creation un routeur (regrouper et organiser toutes l
 router.get("/",
     paginationValidator,
     getAllCategories); //recupere liste des categories avec pagination
+/**
+ * @openapi
+ * /api/v1/category/{id}:
+ *   get:
+ *     tags: [Categories]
+ *     summary: Get an user by its {id}.
+ *     parameters:
+ *       - $ref: "#/components/parameters/CategoryId"
+ *     responses:
+ *       '200':
+ *         $ref: "#/components/responses/CategoryResponse"
+ *       '422':
+ *         $ref: "#/components/responses/ValidationError"
+ *       '401':
+ *         $ref: "#/components/responses/Unauthorized"
+ *       '404':
+ *         $ref: "#/components/responses/CategoryNotFound"
+ */
 router.get("/:id",
     categoryValidator.validateCategoryId,
     getCategoryById); // recupere une categorie precise grace a son identifiant.
