@@ -1,5 +1,8 @@
 FROM node:24-slim
 
+# Prisma needs OpenSSL to detect the right query engine; the slim image doesn't ship it
+RUN apt-get update -y && apt-get install -y openssl
+
 WORKDIR /app
 
 COPY package*.json ./
