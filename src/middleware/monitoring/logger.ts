@@ -2,6 +2,8 @@ import { env } from "../../utils/env.ts";
 import errsole from "errsole";
 import ErrsolePostgres from "errsole-postgres";
 
+//Docs : https://github.com/errsole/errsole.js/blob/master/docs/postgresql-storage.md
+
 const connectionString = env.DB_URL;
 
 if (!connectionString) {
