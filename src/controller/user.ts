@@ -650,6 +650,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
                         id:true,
                         name: true,
                         role: true,
+                        profile_picture_path: true,
                         score:true,
                     },
                 },
