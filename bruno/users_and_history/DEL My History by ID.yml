@@ -1,0 +1,17 @@
+info:
+  name: My History by ID
+  type: http
+  seq: 13
+
+http:
+  method: DELETE
+  url: http://localhost:3000/API/V1/user/me/history/3
+  auth:
+    type: bearer
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

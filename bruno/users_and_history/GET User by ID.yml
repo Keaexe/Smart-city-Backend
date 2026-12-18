@@ -1,0 +1,17 @@
+info:
+  name: User by ID
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: http://localhost:3000/API/V1/user/4
+  auth:
+    type: bearer
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
