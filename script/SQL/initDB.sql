@@ -59,7 +59,7 @@ CREATE TABLE review(
     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     "user" integer REFERENCES "user"(id) NOT NULL,
     software integer REFERENCES software(id) NOT NULL,
-    stars_count smallint CHECK (stars_count BETWEEN 0 AND 5) NOT NULL,
+    stars_count decimal(2,1) CHECK (stars_count BETWEEN 0.5 AND 5) NOT NULL,
     comment varchar NULL,
     timestamp timestamp NOT NULL,
     report_count smallint CHECK (report_count >= 0) DEFAULT 0
