@@ -15,13 +15,13 @@ export async function getSoftwareByID(req: Request, res: Response) {
   try {
     const software = await prisma.software.findUnique({
       where: { id: Number(req.params.id) },
-      include: { software_draft_software_current_draftTosoftware_draft: true }
+      include: { draft: true }
     });
     if (!software) {
       res.sendStatus(404);
       return;
     }
-    const { id: draftId, software: _software, ...draft } = software.software_draft_software_current_draftTosoftware_draft;
+    const { id: draftId, software: _software, ...draft } = software.draft;
     res.status(200).json({ id: software.id, current_draft: draftId, is_current: true, ...(await withImages(draft)) });
 
     if (req.session) {
@@ -43,13 +43,13 @@ export async function getDraftByID(req: Request, res: Response) {
   try {
     const draft = await prisma.software_draft.findUnique({
       where: { id: Number(req.params.id) },
-      include: { software_software_current_draftTosoftware_draft: { select: { id: true } } }
+      include: { current_of: { select: { id: true } } }
     });
     if (!draft) {
       res.sendStatus(404);
       return;
     }
-    const { software_software_current_draftTosoftware_draft: currentOf, ...fields } = draft;
+    const { current_of: currentOf, ...fields } = draft;
     res.status(200).json({ ...(await withImages(fields)), is_current: currentOf !== null });
   } catch (e) {
     console.error(e);
@@ -65,7 +65,7 @@ export async function searchSoftware(req: Request, res: Response) {
 
     const where: Prisma.software_draftWhereInput = {};
     if (req.query.only_current !== "false") {
-      where.software_software_current_draftTosoftware_draft = { isNot: null };
+      where.current_of = { isNot: null };
     }
     if ((typeof req.query.name) === "string") {
       where.name = { contains: req.query.name.trim(), mode: "insensitive" };
@@ -107,13 +107,13 @@ export async function createDraft(req: Request, res: Response) {
     if (softwareId !== undefined) {
       const software = await prisma.software.findUnique({
         where: { id: softwareId },
-        include: { software_draft_software_current_draftTosoftware_draft: true }
+        include: { draft: true }
       });
       if (!software) {
         res.status(404).send("The software to modify doesn't exist");
         return;
       }
-      base = software.software_draft_software_current_draftTosoftware_draft;
+      base = software.draft;
     }
 
     const content: Partial<DraftContent> = {
@@ -219,7 +219,7 @@ export async function deleteDraft(req: Request, res: Response) {
     const id = Number(req.params.id);
     const draft = await prisma.software_draft.findUnique({
       where: { id },
-      include: { software_software_current_draftTosoftware_draft: { select: { id: true } } }
+      include: { current_of: { select: { id: true } } }
     });
     if (!draft) {
       res.sendStatus(404);
@@ -230,7 +230,7 @@ export async function deleteDraft(req: Request, res: Response) {
       res.status(403).send(forbidden);
       return;
     }
-    if (draft.software_software_current_draftTosoftware_draft) {
+    if (draft.current_of) {
       res.status(409).send("This draft is the current version of its software, validate another draft or delete the software");
       return;
     }

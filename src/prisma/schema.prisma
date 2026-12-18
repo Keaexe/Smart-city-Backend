@@ -22,22 +22,22 @@ model software {
   alternative_alternative_closed_softTosoftware          alternative[]       @relation("alternative_closed_softTosoftware")
   history_history_softwareTosoftware                     history[]           @relation("history_softwareTosoftware")
   review_review_softwareTosoftware                       review[]            @relation("review_softwareTosoftware")
-  software_draft_software_current_draftTosoftware_draft  software_draft      @relation("software_current_draftTosoftware_draft", fields: [current_draft], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  draft                                                  software_draft      @relation("software_current_draftTosoftware_draft", fields: [current_draft], references: [id], onDelete: NoAction, onUpdate: NoAction)
   software_category_software_category_softwareTosoftware software_category[] @relation("software_category_softwareTosoftware")
-  software_draft_software_draft_softwareTosoftware       software_draft[]    @relation("software_draft_softwareTosoftware")
+  drafts                                                 software_draft[]    @relation("software_draft_softwareTosoftware")
 }
 
 model user {
-  id                                                   Int              @id @default(autoincrement())
-  name                                                 String           @unique @db.VarChar
-  score                                                Int
-  role                                                 String           @db.VarChar
-  password_hash                                        String           @db.VarChar
-  profile_picture_path                                 String?          @db.VarChar
-  history_history_userTouser                           history[]        @relation("history_userTouser")
-  review_review_userTouser                             review[]         @relation("review_userTouser")
-  software_draft_software_draft_created_byTouser       software_draft[] @relation("software_draft_created_byTouser")
-  software_draft_software_draft_last_modified_byTouser software_draft[] @relation("software_draft_last_modified_byTouser")
+  id                         Int              @id @default(autoincrement())
+  name                       String           @unique @db.VarChar
+  score                      Int
+  role                       String           @db.VarChar
+  password_hash              String           @db.VarChar
+  profile_picture_path       String?          @db.VarChar
+  history_history_userTouser history[]        @relation("history_userTouser")
+  review_review_userTouser   review[]         @relation("review_userTouser")
+  created_drafts             software_draft[] @relation("software_draft_created_byTouser")
+  modified_drafts            software_draft[] @relation("software_draft_last_modified_byTouser")
 }
 
 model alternative {
@@ -126,22 +126,22 @@ model errsole_users {
 }
 
 model software_draft {
-  id                                              Int       @id @default(autoincrement())
-  software                                        Int?
-  name                                            String    @db.VarChar
-  logo_path                                       String    @db.VarChar
-  screenshot_1_path                               String    @db.VarChar
-  screenshot_2_path                               String    @db.VarChar
-  screenshot_3_path                               String    @db.VarChar
-  short_description                               String    @db.VarChar
-  long_description                                String    @db.VarChar
-  is_open                                         Boolean
-  is_validated                                    Boolean   @default(false)
-  created_by                                      Int
-  last_modified                                   DateTime  @default(now()) @db.Timestamp(6)
-  last_modified_by                                Int
-  software_software_current_draftTosoftware_draft software? @relation("software_current_draftTosoftware_draft")
-  software_software_draft_softwareTosoftware      software? @relation("software_draft_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "draft_software_fk")
-  user_software_draft_created_byTouser            user      @relation("software_draft_created_byTouser", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user_software_draft_last_modified_byTouser      user      @relation("software_draft_last_modified_byTouser", fields: [last_modified_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                Int       @id @default(autoincrement())
+  software          Int?
+  name              String    @db.VarChar
+  logo_path         String    @db.VarChar
+  screenshot_1_path String    @db.VarChar
+  screenshot_2_path String    @db.VarChar
+  screenshot_3_path String    @db.VarChar
+  short_description String    @db.VarChar
+  long_description  String    @db.VarChar
+  is_open           Boolean
+  is_validated      Boolean   @default(false)
+  created_by        Int
+  last_modified     DateTime  @default(now()) @db.Timestamp(6)
+  last_modified_by  Int
+  current_of        software? @relation("software_current_draftTosoftware_draft")
+  linked_software   software? @relation("software_draft_softwareTosoftware", fields: [software], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "draft_software_fk")
+  creator           user      @relation("software_draft_created_byTouser", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  last_modifier     user      @relation("software_draft_last_modified_byTouser", fields: [last_modified_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }

@@ -6,20 +6,6 @@ import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
 import { readImage } from "../utils/images.ts";
 
-const historySoftwareSelect = {
-    select: {
-        id: true,
-        software_draft_software_current_draftTosoftware_draft: {
-            select: { name: true, logo_path: true, is_open: true, short_description: true },
-        },
-    },
-};
-type HistorySoftware = {
-    id: number,
-    software_draft_software_current_draftTosoftware_draft: { name: string, logo_path: string, is_open: boolean, short_description: string },
-};
-const flattenHistorySoftware = ({ id, software_draft_software_current_draftTosoftware_draft: draft }: HistorySoftware) => ({ id, ...draft });
-
 
 /**
  * @openapi
@@ -588,7 +574,19 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             },select: {
                 id: true,
                 timestamp: true,
-                software_history_softwareTosoftware: historySoftwareSelect
+                software_history_softwareTosoftware: {
+                    select: {
+                        id: true,
+                        draft: {
+                            select: {
+                                name: true,
+                                logo_path: true,
+                                is_open: true,
+                                short_description:true
+                            }
+                        }
+                    }
+                }
             }
         });
 
@@ -599,10 +597,7 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
         });
 
         res.status(200).json({
-            data: userHistory.map((entry) => ({
-                ...entry,
-                software_history_softwareTosoftware: flattenHistorySoftware(entry.software_history_softwareTosoftware),
-            })),
+            data: userHistory,
             pagination: {
                 page,
                 limit,
@@ -637,7 +632,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
             : {};
 
         where.software_history_softwareTosoftware = {
-            software_draft_software_current_draftTosoftware_draft: { is_validated: true },
+            draft: { is_validated:true },
         }
 
         const fullHistory = await prisma.history.findMany({
@@ -658,7 +653,19 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
                         score:true,
                     },
                 },
-                software_history_softwareTosoftware: historySoftwareSelect
+                software_history_softwareTosoftware: {
+                    select:{
+                        id:true,
+                        draft: {
+                            select: {
+                                name:true,
+                                logo_path:true,
+                                is_open: true,
+                                short_description: true,
+                            }
+                        }
+                    }
+                }
             },
         });
 
@@ -667,8 +674,8 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
         const formattedHistory = [];
 
         for(const entry of fullHistory){
-            const { logo_path, ...software } = flattenHistorySoftware(entry.software_history_softwareTosoftware);
-            const logoBase64 = await readImage(logo_path);
+            const software = entry.software_history_softwareTosoftware;
+            const logoBase64 = await readImage(software.draft.logo_path);
 
             formattedHistory.push({
                 ...entry,
