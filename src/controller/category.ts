@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
 import { readFile, unlink } from "node:fs/promises";
 import prisma from "../database/ORM.ts";
-import { mimeTypeFromPath } from "../utils/imageTypes.ts";
+import { mimeTypeFromPath } from "../utils/images.ts";
 
 // GET /category : liste paginee des catégories
 // recupere la liste de categorie enregistrees dans la bd avec une pagination
