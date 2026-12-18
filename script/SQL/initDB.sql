@@ -78,11 +78,13 @@ INSERT INTO category (name, icon_path) VALUES
 
 -- 2. Insert Users
 INSERT INTO "user" (name, score, "role", password_hash, profile_picture_path) VALUES
-('DELETED', 0, 'user', 'password', NULL),
-('Alice', 150, 'user', 'hashed_pwd_123', '/profiles/alice.jpg'),
-('Bob', 80, 'moderator', 'hashed_pwd_456', NULL),
-('JohnDoe', 1000, 'admin', '$argon2id$v=19$m=65536,t=3,p=4$Wh5nKc3FuY1qDH+M+n9xtg$4Ct9D/4ZVIH2A13p7CGmV2Wwo12ItC7GHNYj+pau8oE', NULL);
-
+('DELETED', 0, 'user', 'password', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBJf15ZIN1CEUz0DEt0EsnnAo4Ry513QcNbvtfDgxeJQ&s=10'),
+('Alice', 150, 'user', 'hashed_pwd_123', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg81Ug7aMzplv1cBCJ3hNs4Rw0NlsNoNm2eP0UP29y_w&s=10'),
+('Bob', 80, 'moderator', 'hashed_pwd_456', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCCki3YEfSOAQF7CTXlzes9B8gjnTYlAnJ3iXOThQpDQ&s=10'),
+('JohnDoe', 1000, 'admin', '$argon2id$v=19$m=65536,t=3,p=4$Wh5nKc3FuY1qDH+M+n9xtg$4Ct9D/4ZVIH2A13p7CGmV2Wwo12ItC7GHNYj+pau8oE', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKRyLpv3blESLzPw64SylYNiU9D5G5DjHxIE21TGKVIQ&s=10'),
+('user', 40, 'user', '$argon2id$v=19$m=65536,t=3,p=4$ijWrh4P4KD75rsW8HO0K4w$sO6SmbCkH5RQF9StSAw0zhmGUxsqRmvxkxLp54ouldE', 'https://upload.wikimedia.org/wikipedia/commons/1/12/User_icon_2.svg?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=original'),
+('moderator', 60, 'moderator', '$argon2id$v=19$m=65536,t=3,p=4$3pph+oMtm1XmLziMCf4e5Q$v2DrV8W99d9qRBe+S2s5yWu47KDBHyrC4Mlc85q+WGA', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6a-FYhibwN_3MI2oymR4fFb8xP83GRU1QWk0F3c58Zw&s'),
+('admin', 130, 'admin', '$argon2id$v=19$m=65536,t=3,p=4$T9dxi3nuwqRjwbXX4j2FDQ$ULD+aM0E8OA1cVqqwpGZPmUJlF4nxFqXp3yXtRsHrrg', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5-sFSllY5Wsvgs6FK2Kq9wHUwxfuGBEwBYeUQ2PSvsw&s=10');
 -- 3. Insert Software
 -- (Using the exact column name 'long_descrition' from your schema)
 INSERT INTO software (name, logo_path, screenshot_1_path, screenshot_2_path, screenshot_3_path, short_description, long_description, is_open, is_current, is_validated, last_modified, last_modified_by) VALUES
