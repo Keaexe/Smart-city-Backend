@@ -5,7 +5,9 @@ import {
   validateUpdateUser,
   validateUserId,
   validateLogin,
-  validateRole} from "./validation/user.ts";
+  validateRole,
+  validateUserSearch,
+  validateHistoryId} from "./validation/user.ts";
 import { validatePagination } from "./validation/pagination.ts";
 
 export const softwareValidator = {
@@ -35,7 +37,9 @@ export const userValidator = {
   validateCreateUser,
   validateUpdateUser,
   validateUserId,
-  validateRole
+  validateRole,
+  validateUserSearch,
+  validateHistoryId
 }
 export const categoryValidator = {
   validateCategoryId,
