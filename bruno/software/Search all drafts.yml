@@ -1,5 +1,5 @@
 info:
-  name: Get all software (even non-validated and old one)
+  name: Search all drafts
   type: http
   seq: 4
 

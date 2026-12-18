@@ -1,11 +1,15 @@
 info:
-  name: Update software
+  name: Update and validate draft
   type: http
-  seq: 8
+  seq: 9
 
 http:
   method: PATCH
-  url: http://localhost:3000/API/V1/software/1
+  url: http://localhost:3000/API/V1/software/draft/19?validate=true
+  params:
+    - name: validate
+      value: "true"
+      type: query
   body:
     type: multipart-form
     data:

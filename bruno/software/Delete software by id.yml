@@ -1,7 +1,7 @@
 info:
   name: Delete software by id
   type: http
-  seq: 6
+  seq: 11
 
 http:
   method: DELETE
