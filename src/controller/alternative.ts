@@ -109,9 +109,14 @@ export async function updateAlternative(req: Request, res: Response) {
         }
 
         // on garde ancienne valeur de ce qui n'a pas ete envoye
-        const closed_soft = body.closed_soft ?? current.closed_soft;
-        const alternative = body.alternative ?? current.alternative;
-
+        let closed_soft = current.closed_soft;
+        let alternative = current.alternative;
+        if (body.closed_soft !== undefined) {
+            closed_soft = body.closed_soft;
+        }
+        if (body.alternative !== undefined) {
+            alternative = body.alternative;
+        }
         const error = await checkLink(closed_soft, alternative); // verifie avec checkLink
         if (error) {
             res.status(400).send(error);

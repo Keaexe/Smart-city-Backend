@@ -33,6 +33,7 @@ export const alternativeValidator = {
   validateUpdateAlternative
 };
 
+
 export const userValidator = {
   validateCreateUser,
   validateUpdateUser,
