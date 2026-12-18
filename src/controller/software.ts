@@ -1,8 +1,8 @@
 import { type Response, type Request } from "express";
-import { readFile, unlink } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
 import prisma from "../database/ORM.js";
-import { mimeTypeFromPath } from "../utils/imageTypes.ts";
 import { Prisma, type software as Software } from "../generated/prisma/client.js";
+import { readImage } from "../utils/images.ts";
 
 export async function getSoftwareByID(req: Request, res: Response) {
   try {
@@ -206,16 +206,4 @@ function getNewImagesPath(req: Request): Partial<ImagesPath> {
     }
   }
   return paths;
-}
-
-// read an image from disk and return it as a data URL, usable directly in <img src="...">
-// returns null if the file is missing (e.g. seeded rows with fake paths)
-export async function readImage(path: string): Promise<string | null> {
-  try {
-    const data = await readFile(path);
-    return `data:${mimeTypeFromPath(path)};base64,${data.toString("base64")}`;
-  } catch (e) {
-    console.error(`could not read image ${path}`, e);
-    return null;
-  }
 }

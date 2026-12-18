@@ -2,7 +2,7 @@ import multer from "multer";
 import { unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { type Request, type Response, type NextFunction } from "express";
-import { IMAGE_EXTENSIONS } from "../utils/imageTypes.ts";
+import { IMAGE_EXTENSIONS } from "../utils/images.ts";
 
 // save files random uuid and the right extension
 const storage = multer.diskStorage({
