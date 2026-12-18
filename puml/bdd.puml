@@ -8,16 +8,15 @@ skinparam linetype ortho
 entity user {
     <u>id</u>
     --
-    pseudo
+    name
     score
     role
-    hash_password
-    profile_picture
+    password_hash
+    profile_picture_path
 }
 
 entity history {
-    <u>user</u>
-    <u>software</u>
+    <u>id</u>
     --
     timestamp
 }
@@ -25,27 +24,30 @@ entity history {
 entity software {
     <u>id</u>
     --
+}
+
+entity software_draft {
+    <u>id</u>
+    --
     name
-    picture
-    screenshots_1
-    screenshots_2
-    screenshots_3
+    logo_path
+    screenshot_1_path
+    screenshot_2_path
+    screenshot_3_path
     short_description
-    description
+    long_description
     is_open
+    is_validated
     last_modified
-    is_active
 }
 
 entity alternative {
-    <u>closed</u>
-    <u>open</u>
+    <u>id</u>
     --
 }
 
 entity software_category {
-    <u>software</u>
-    <u>category</u>
+    <u>id</u>
     --
 }
 
@@ -53,13 +55,13 @@ entity category {
     <u>id</u>
     --
     name
-    icon
+    icon_path
 }
 
 entity review {
     <u>id</u>
     --
-    nb_stars
+    stars_count
     comment
     timestamp
     report_count
@@ -67,6 +69,7 @@ entity review {
 
 'Notes
 note top of alternative : Only closed sourced can\nhave alternatives and only\nopen can be an alternative
+note right of software_draft : A software only holds its current\nvalidated draft. A draft without\nsoftware proposes a new software
 
 'Relations
 user ||--o{ history
@@ -75,7 +78,11 @@ user ||--o{ review
 review }o--|| software
 category ||--o{ software_category
 software_category }o--|| software
-software }o--|| alternative
-alternative ||--o{ software
-software |o--o{ software
-user ||--o{ software
+software ||--o{ alternative : closed
+software ||--o{ alternative : open
+software ||--|| software_draft : current
+software |o--o{ software_draft : drafts
+user ||--o{ software_draft : created by
+user ||--o{ software_draft : last modified by
+
+@enduml

@@ -7,81 +7,95 @@ skinparam linetype ortho
 entity "user" as user {
     + <color:blue>id</color> : INT [PK]
     --
-    pseudo : VARCHAR
-    role : VARCHAR
+    name : VARCHAR [UNIQUE]
     score : INT
-    hash_password : VARCHAR
-    profile_picture : VARCHAR
+    role : VARCHAR
+    password_hash : VARCHAR
+    profile_picture_path : VARCHAR [NULL]
 }
 
 entity "software" as software {
     + <color:blue>id</color> : INT [PK]
     --
+    # <color:red>current_draft</color> : INT [FK, UNIQUE]
+}
+
+entity "software_draft" as software_draft {
+    + <color:blue>id</color> : INT [PK]
+    --
     name : VARCHAR
-    picture : VARCHAR
-    screenshots_1 : VARCHAR
-    screenshots_2 : VARCHAR
-    screenshots_3 : VARCHAR
+    logo_path : VARCHAR
+    screenshot_1_path : VARCHAR
+    screenshot_2_path : VARCHAR
+    screenshot_3_path : VARCHAR
     short_description : VARCHAR
-    description : TEXT
+    long_description : VARCHAR
     is_open : BOOLEAN
     is_validated : BOOLEAN
     last_modified : TIMESTAMP
-    is_active : BOOLEAN
-    # <color:red>creator_id</color> : INT [FK]
-    # <color:red>parent_software_id</color> : INT [FK]
+    # <color:red>software</color> : INT [FK, NULL]
+    # <color:red>created_by</color> : INT [FK]
+    # <color:red>last_modified_by</color> : INT [FK]
 }
 
 entity "category" as category {
     + <color:blue>id</color> : INT [PK]
     --
     name : VARCHAR
-    icon : VARCHAR
+    icon_path : VARCHAR
 }
 
 entity "software_category" as software_category {
-    + # <color:red>software_id</color> : INT [PK, FK]
-    + # <color:red>category_id</color> : INT [PK, FK]
+    + <color:blue>id</color> : INT [PK]
+    --
+    # <color:red>software</color> : INT [FK]
+    # <color:red>category</color> : INT [FK]
 }
 
 entity "history" as history {
-    + # <color:red>user_id</color> : INT [PK, FK]
-    + # <color:red>software_id</color> : INT [PK, FK]
+    + <color:blue>id</color> : INT [PK]
     --
     timestamp : TIMESTAMP
+    # <color:red>user</color> : INT [FK]
+    # <color:red>software</color> : INT [FK]
 }
 
 entity "review" as review {
     + <color:blue>id</color> : INT [PK]
     --
-    nb_stars : INT
-    comment : TEXT
+    stars_count : SMALLINT
+    comment : VARCHAR [NULL]
     timestamp : TIMESTAMP
-    report_count : INT
-    # <color:red>user_id</color> : INT [FK]
-    # <color:red>software_id</color> : INT [FK]
+    report_count : SMALLINT
+    # <color:red>user</color> : INT [FK]
+    # <color:red>software</color> : INT [FK]
 }
 
 entity "alternative" as alternative {
-    + # <color:red>closed_software_id</color> : INT [PK, FK]
-    + # <color:red>open_software_id</color> : INT [PK, FK]
+    + <color:blue>id</color> : INT [PK]
+    --
+    # <color:red>closed_soft</color> : INT [FK]
+    # <color:red>alternative</color> : INT [FK]
 }
 
 ' Flèches partant des clés étrangères (FK) vers les clés primaires (id)
 
-software::creator_id --> user::id :FK
-software::parent_software_id --> software::id :FK
+software::current_draft --> software_draft::id :FK
 
-software_category::software_id --> software::id :FK
-software_category::category_id --> category::id :FK
+software_draft::software --> software::id :FK
+software_draft::created_by --> user::id :FK
+software_draft::last_modified_by --> user::id :FK
 
-history::user_id --> user::id :FK
-history::software_id --> software::id :FK
+software_category::software --> software::id :FK
+software_category::category --> category::id :FK
 
-review::user_id --> user::id :FK
-review::software_id --> software::id :FK
+history::user --> user::id :FK
+history::software --> software::id :FK
 
-alternative::closed_software_id --> software::id :FK
-alternative::open_software_id --> software::id :FK
+review::user --> user::id :FK
+review::software --> software::id :FK
+
+alternative::closed_soft --> software::id :FK
+alternative::alternative --> software::id :FK
 
 @enduml
