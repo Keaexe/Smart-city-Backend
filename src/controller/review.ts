@@ -271,6 +271,32 @@ export const deleteReview = async (req: Request, res: Response): Promise<void> =
     }
 };
 
+// Signale un avis inapproprié : report_count augmente de 1.
+// Les modérateurs voient ensuite les avis les plus signalés en premier.
+export const reportReview = async (req: Request, res: Response): Promise<void> => {
+    try {
+        if (!req.session) {
+            res.sendStatus(401);
+            return;
+        }
+
+        await prisma.review.update({
+            where: { id: Number(req.params.id) },
+            data: { report_count: { increment: 1 } },
+        });
+
+        res.sendStatus(204);
+    } catch (error) {
+        // P2025 : aucun avis avec cet id
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            res.sendStatus(404);
+            return;
+        }
+        console.error(error);
+        res.sendStatus(500);
+    }
+};
+
 // BONUS : classement des alternatives open source, validés et à jour selon leur moyenne des notes.
 export const getRanking = async (req: Request, res: Response): Promise<void> => {
     try {
