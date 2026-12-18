@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
-import { readFile, unlink } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
 import prisma from "../database/ORM.ts";
-import { mimeTypeFromPath } from "../utils/imageTypes.ts";
+import { readImage } from "../utils/images.ts";
 
 // GET /category : liste paginee des catégories
 // recupere la liste de categorie enregistrees dans la bd avec une pagination
@@ -142,16 +142,4 @@ export async function deleteCategory(req: Request, res: Response) {
 function getIconPath(req: Request): string | undefined {
     const files = req.files as Record<string, Express.Multer.File[]> | undefined;
     return files?.icon?.[0]?.path;
-}
-
-// retourne null si le fichier est introuvable
-//
-async function readImage(path: string): Promise<string | null> {
-    try {
-        const data = await readFile(path);
-        return `data:${mimeTypeFromPath(path)};base64,${data.toString("base64")}`; // conversion de l'image
-    } catch (e) {
-        console.error(`Impossible de lire l'image ${path} :`, e);
-        return null;
-    }
 }

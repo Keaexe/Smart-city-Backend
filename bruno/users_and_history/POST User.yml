@@ -1,0 +1,23 @@
+info:
+  name: User
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/API/V1/user/
+  body:
+    type: json
+    data: |-
+      {
+        "name":"JaneDoe",
+        "password": "password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

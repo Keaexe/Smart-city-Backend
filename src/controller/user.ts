@@ -4,7 +4,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 
 import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
-import { readImage } from "./software.ts";
+import { readImage } from "../utils/images.ts";
 
 
 /**
@@ -144,7 +144,7 @@ export const getMe = async (req: Request, res: Response) : Promise<void> => {
  *                   $ref: "#/components/schemas/User"
  *               pagination:
  *                 $ref: "#/components/schemas/Pagination"
- *               
+ *
  *
  */
 export const getAllUsers = async (req: Request, res: Response) : Promise<void> => {
@@ -156,13 +156,13 @@ export const getAllUsers = async (req: Request, res: Response) : Promise<void> =
 
         const skip = (page - 1) * limit;
 
-         const where : Prisma.userWhereInput = searchedName ? 
+         const where : Prisma.userWhereInput = searchedName ?
             {
                 name: {
                     contains: searchedName.trim(),
                     mode: "insensitive",
                 }
-            } 
+            }
             : {}
 
         const users = await prisma.user.findMany({
@@ -391,7 +391,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
                     },
                 });
             });
-            
+
             if(deletedUser){
                 res.status(200).json(deletedUser);
             }else{
@@ -424,7 +424,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
  *                 type: integer
  *               role:
  *                 type: string
- *                 enum: 
+ *                 enum:
  *                   - user
  *                   - moderator
  *                   - administrator
@@ -548,7 +548,7 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             res.sendStatus(403);
             return
         }
-        const id = req.route.path === "/me/history" ? req.session.id : req.params.id; 
+        const id = req.route.path === "/me/history" ? req.session.id : req.params.id;
         const page = Number(req.query.page || 1);
         const limit = Number(req.query.limit || 10);
 
@@ -607,7 +607,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
 
         const skip = (page - 1) * limit;
 
-        const where : Prisma.historyWhereInput = searchedName ? 
+        const where : Prisma.historyWhereInput = searchedName ?
             {user_history_userTouser:
                 {
                     name: {
@@ -654,7 +654,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
         });
 
         const total = await prisma.history.count({where});
-        
+
         const formattedHistory = [];
 
         for(const entry of fullHistory){
@@ -684,50 +684,6 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
         res.sendStatus(500);
     }
 }
-
-export const addHistory = async (req: Request, res: Response) : Promise<void> => {
-	try {
-		const userId = req.session?.id;
-
-		if (!userId) {
-			res.sendStatus(401);
-			return;
-		}
-
-		const { softwareId } = req.body;
-
-		const software = await prisma.software.findFirst({
-			where: {
-				id: softwareId,
-				is_current: true,
-				is_validated: true,
-			},
-			select: {
-				id: true,
-			},
-		});
-
-		if (!software) {
-			res.status(404).json({
-				message: "This software is not available.",
-			});
-			return;
-		}
-
-		const history = await prisma.history.create({
-			data: {
-				user: userId,
-				software: software.id,
-				timestamp: new Date(),
-			},
-		});
-
-		res.status(201).json(history);
-	} catch (error) {
-		console.error(error);
-		res.sendStatus(500);
-	}
-};
 
 export const deleteHistoryItem = async (req: Request, res: Response) : Promise<void> => {
 	try {
