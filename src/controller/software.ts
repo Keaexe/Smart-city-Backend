@@ -20,6 +20,16 @@ export async function getSoftwareByID(req: Request, res: Response) {
       [logo_path, screenshot_1_path, screenshot_2_path, screenshot_3_path].map(readImage)
     );
     res.status(200).json({ ...fields, logo, screenshot_1, screenshot_2, screenshot_3 });
+
+    if (req.session) {
+      await prisma.history.create({
+        data: {
+          user: req.session.id,
+          software: software.id,
+          timestamp: new Date()
+        }
+      });
+    }
   } catch (e) {
     console.error(e);
     res.sendStatus(500);
