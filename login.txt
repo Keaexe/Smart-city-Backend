@@ -1,11 +1,13 @@
-Admin :
-username: JohnDoe
+Existing users for dev env :
+
+User :
+username: user
 password: password
 
-Moderator:
+Moderator :
 username: moderator
 password: password
 
-User:
-username: user
+Admin :
+username: admin
 password: password
