@@ -4,8 +4,26 @@ import { type Prisma } from "../generated/prisma/client.js";
 
 // Constante qui demande a Prisma de ne renvoyer, pour chaque logiciel d'un lien, attribut demandé rien autre
 const softwareInfo = {
-    select: { id: true, name: true, short_description: true, is_validated: true, is_current: true }
+    select: {
+        id: true,
+        software_draft_software_current_draftTosoftware_draft: { select: { name: true, short_description: true, is_validated: true } }
+    }
 };
+
+type SoftwareInfo = {
+    id: number,
+    software_draft_software_current_draftTosoftware_draft: { name: string, short_description: string, is_validated: boolean }
+};
+function flattenSoftware({ id, software_draft_software_current_draftTosoftware_draft: draft }: SoftwareInfo) {
+    return { id, ...draft, is_current: true };
+}
+function formatAlternative<T extends { software_alternative_closed_softTosoftware: SoftwareInfo, software_alternative_alternativeTosoftware: SoftwareInfo }>(alternative: T) {
+    return {
+        ...alternative,
+        software_alternative_closed_softTosoftware: flattenSoftware(alternative.software_alternative_closed_softTosoftware),
+        software_alternative_alternativeTosoftware: flattenSoftware(alternative.software_alternative_alternativeTosoftware)
+    };
+}
 
 // GET /alternative : liste paginée des alternatives publique
 // GET /alternative?closed_soft=1 : les alternatives d'un seul logiciel payant
@@ -13,7 +31,6 @@ export async function getAllAlternatives(req: Request, res: Response) {
     try {
         const limit = Number(req.query.limit || 10);
         const page = Number(req.query.page || 1);
-        const onlyCurrent = req.query.only_current !== "false";
 
         const where: Prisma.alternativeWhereInput = {};
         if (req.query.closed_soft !== undefined) {
@@ -23,11 +40,6 @@ export async function getAllAlternatives(req: Request, res: Response) {
                 return;
             }
             where.closed_soft = closedSoft;
-        }
-        // retire de la liste, les liens qui touchent un logiciel pas encore validé ou une ancienne version
-        if (onlyCurrent) {
-            where.software_alternative_closed_softTosoftware = { is_current: true };
-            where.software_alternative_alternativeTosoftware = { is_current: true };
         }
 
         const alternatives = await prisma.alternative.findMany({
@@ -44,7 +56,7 @@ export async function getAllAlternatives(req: Request, res: Response) {
             res.status(404).send("No more alternatives");
             return;
         }
-        res.status(200).json(alternatives);
+        res.status(200).json(alternatives.map(formatAlternative));
     } catch (e) {
         console.error(e);
         res.sendStatus(500);
@@ -66,7 +78,7 @@ export async function getAlternativeById(req: Request, res: Response) {
             res.sendStatus(404); // n'existe pas
             return;
         }
-        res.status(200).json(alternative);
+        res.status(200).json(formatAlternative(alternative));
     } catch (e) {
         console.error(e);
         res.sendStatus(500);
@@ -158,16 +170,17 @@ export async function deleteAlternative(req: Request, res: Response) {
 // elle charge les deux logiciels et renvoei msg erreur s'il manque un des deux.
 // ex: si le 1 n'est pas payant ou si le 2 n'est pas open source => ne renvoie rien.
 async function checkLink(closed_soft: number, alternative: number) {
-    const closed = await prisma.software.findUnique({ where: { id: closed_soft } });
-    const open = await prisma.software.findUnique({ where: { id: alternative } });
+    const select = { software_draft_software_current_draftTosoftware_draft: { select: { is_open: true } } };
+    const closed = await prisma.software.findUnique({ where: { id: closed_soft }, select });
+    const open = await prisma.software.findUnique({ where: { id: alternative }, select });
 
     if (!closed || !open) {
         return "Software not found";
     }
-    if (closed.is_open) {
+    if (closed.software_draft_software_current_draftTosoftware_draft.is_open) {
         return "closed_soft must be a closed-source software";
     }
-    if (!open.is_open) {
+    if (!open.software_draft_software_current_draftTosoftware_draft.is_open) {
         return "alternative must be an open-source software";
     }
 }

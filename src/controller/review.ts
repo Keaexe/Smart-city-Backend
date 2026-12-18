@@ -10,9 +10,15 @@ const reviewInclude = {
         select: { id: true, name: true, role: true },
     },
     software_review_softwareTosoftware: {
-        select: { id: true, name: true },
+        select: { id: true, software_draft_software_current_draftTosoftware_draft: { select: { name: true } } },
     },
 };
+
+type ReviewWithSoftware = { software_review_softwareTosoftware: { id: number, software_draft_software_current_draftTosoftware_draft: { name: string } } };
+const formatReview = <T extends ReviewWithSoftware>({ software_review_softwareTosoftware: software, ...review }: T) => ({
+    ...review,
+    software_review_softwareTosoftware: { id: software.id, name: software.software_draft_software_current_draftTosoftware_draft.name },
+});
 
 // Arrondit la moyenne à une décimale ou renvoie null si pas d'avis.
 const arrondir = (moyenne: number | null): number | null => {
@@ -56,7 +62,7 @@ export const getReviewsBySoftware = async (req: Request, res: Response): Promise
         res.status(200).json({
             average: arrondir(stats._avg.stars_count),
             count: total,
-            data: reviews,
+            data: reviews.map(formatReview),
             pagination: {
                 page,
                 limit,
@@ -92,7 +98,7 @@ export const getMyReviews = async (req: Request, res: Response): Promise<void> =
         });
 
         res.status(200).json({
-            data: reviews,
+            data: reviews.map(formatReview),
             pagination: {
                 page,
                 limit,
@@ -120,7 +126,7 @@ export const getAllReviews = async (req: Request, res: Response): Promise<void> 
         const total = await prisma.review.count();
 
         res.status(200).json({
-            data: reviews,
+            data: reviews.map(formatReview),
             pagination: {
                 page,
                 limit,
@@ -143,7 +149,7 @@ export const getReviewById = async (req: Request, res: Response): Promise<void> 
             res.sendStatus(404);
             return;
         }
-        res.status(200).json(review);
+        res.status(200).json(formatReview(review));
     } catch (error) {
         console.error(error);
         res.sendStatus(500);
@@ -232,7 +238,7 @@ export const updateReview = async (req: Request, res: Response): Promise<void> =
             include: reviewInclude,
         });
 
-        res.status(200).json(updatedReview);
+        res.status(200).json(formatReview(updatedReview));
     } catch (error) {
         console.error(error);
         res.sendStatus(500);
@@ -281,9 +287,7 @@ export const getRanking = async (req: Request, res: Response): Promise<void> => 
         // On garde seulement les logiciels open source, validés et à jour.
         const where: Prisma.reviewWhereInput = {
             software_review_softwareTosoftware: {
-                is_open: true,
-                is_current: true,
-                is_validated: true,
+                software_draft_software_current_draftTosoftware_draft: { is_open: true, is_validated: true },
             },
         };
 
@@ -302,12 +306,17 @@ export const getRanking = async (req: Request, res: Response): Promise<void> => 
         // On récupère informations logiciels.
         const softwares = await prisma.software.findMany({
             where: { id: { in: ranking.map((element) => element.software) } },
-            select: { id: true, name: true, short_description: true },
+            select: {
+                id: true,
+                software_draft_software_current_draftTosoftware_draft: { select: { name: true, short_description: true } },
+            },
         });
         //Affichage des résultats sous forme de tableau.
         const rankingResult = ranking.map((element, i) => ({
             rank: skip + i + 1,
-            software: softwares.find(software => software.id === element.software),
+            software: softwares
+                .filter(software => software.id === element.software)
+                .map(({ id, software_draft_software_current_draftTosoftware_draft: draft }) => ({ id, ...draft }))[0],
             average: arrondir(element._avg.stars_count),
             review_count: element._count.id,
         }));

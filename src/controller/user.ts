@@ -6,6 +6,20 @@ import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
 import { readImage } from "../utils/images.ts";
 
+const historySoftwareSelect = {
+    select: {
+        id: true,
+        software_draft_software_current_draftTosoftware_draft: {
+            select: { name: true, logo_path: true, is_open: true, short_description: true },
+        },
+    },
+};
+type HistorySoftware = {
+    id: number,
+    software_draft_software_current_draftTosoftware_draft: { name: string, logo_path: string, is_open: boolean, short_description: string },
+};
+const flattenHistorySoftware = ({ id, software_draft_software_current_draftTosoftware_draft: draft }: HistorySoftware) => ({ id, ...draft });
+
 
 /**
  * @openapi
@@ -361,7 +375,16 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
         }
 
         const deletedUser = await prisma.$transaction(async (tx) => {
-                await tx.software.updateMany({
+                await tx.software_draft.updateMany({
+                    where: {
+                        created_by: userId,
+                    },
+                    data: {
+                        created_by: DELETED_USER_ID,
+                    },
+                });
+
+                await tx.software_draft.updateMany({
                     where: {
                         last_modified_by: userId,
                     },
@@ -565,15 +588,7 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             },select: {
                 id: true,
                 timestamp: true,
-                software_history_softwareTosoftware: {
-                    select: {
-                        id: true,
-                        name: true,
-                        logo_path: true,
-                        is_open: true,
-                        short_description:true
-                    }
-                }
+                software_history_softwareTosoftware: historySoftwareSelect
             }
         });
 
@@ -584,7 +599,10 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
         });
 
         res.status(200).json({
-            data: userHistory,
+            data: userHistory.map((entry) => ({
+                ...entry,
+                software_history_softwareTosoftware: flattenHistorySoftware(entry.software_history_softwareTosoftware),
+            })),
             pagination: {
                 page,
                 limit,
@@ -619,8 +637,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
             : {};
 
         where.software_history_softwareTosoftware = {
-            is_current:true,
-            is_validated:true,
+            software_draft_software_current_draftTosoftware_draft: { is_validated: true },
         }
 
         const fullHistory = await prisma.history.findMany({
@@ -641,15 +658,7 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
                         score:true,
                     },
                 },
-                software_history_softwareTosoftware: {
-                    select:{
-                        id:true,
-                        name:true,
-                        logo_path:true,
-                        is_open: true,
-                        short_description: true,
-                    }
-                }
+                software_history_softwareTosoftware: historySoftwareSelect
             },
         });
 
@@ -658,8 +667,8 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
         const formattedHistory = [];
 
         for(const entry of fullHistory){
-            const software = entry.software_history_softwareTosoftware;
-            const logoBase64 = await readImage(software.logo_path);
+            const { logo_path, ...software } = flattenHistorySoftware(entry.software_history_softwareTosoftware);
+            const logoBase64 = await readImage(logo_path);
 
             formattedHistory.push({
                 ...entry,
