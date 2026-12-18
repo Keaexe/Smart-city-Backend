@@ -35,7 +35,6 @@ export const login = async (req: Request, res: Response) : Promise<void> => {
             return
         }
         
-        // TODO : choose another relevant expiresIn value. "72h" was a random one.
         if(isCorrectPassword){
             const payload : Authentication = {id, role}
             const token = sign(payload, {
@@ -45,6 +44,7 @@ export const login = async (req: Request, res: Response) : Promise<void> => {
 
             res.status(200).json(token)
         }else{
+            console.warn("Bad connection attempt for account :\n" +"ID : " + id + "\n" + "Username : " + user.name);
             res.sendStatus(401)
             return
         }

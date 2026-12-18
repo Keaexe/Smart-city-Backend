@@ -15,4 +15,6 @@ app.use("/logs", logger);
 app.use(express.json());
 app.use(router);
 
+app.use("/images", express.static("images"));
+
 app.listen(Number(PORT), HOST, () => { console.log(`Listening on http://${HOST}:${PORT}/`) });

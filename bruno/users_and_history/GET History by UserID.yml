@@ -1,12 +1,13 @@
 info:
-  name: Delete software by id
+  name: History by UserID
   type: http
-  seq: 6
+  seq: 11
 
 http:
-  method: DELETE
-  url: http://localhost:3000/API/V1/software/1
-  auth: inherit
+  method: GET
+  url: http://localhost:3000/API/V1/user/me/history
+  auth:
+    type: bearer
 
 settings:
   encodeUrl: true

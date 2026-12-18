@@ -4,6 +4,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 
 import type { Request, Response } from "express";
 import type { userUpdateInput as UserUpdateInput } from "../generated/prisma/models.ts";
+import { readImage } from "../utils/images.ts";
 
 
 /**
@@ -144,13 +145,25 @@ export const getMe = async (req: Request, res: Response) : Promise<void> => {
  *               pagination:
  *                 $ref: "#/components/schemas/Pagination"
  *
+ *
  */
 export const getAllUsers = async (req: Request, res: Response) : Promise<void> => {
      try {
+
         const page = Number(req.query.page || 1);
         const limit = Number(req.query.limit || 10);
+        const searchedName = String(req.query.searchedName || "")
 
         const skip = (page - 1) * limit;
+
+         const where : Prisma.userWhereInput = searchedName ?
+            {
+                name: {
+                    contains: searchedName.trim(),
+                    mode: "insensitive",
+                }
+            }
+            : {}
 
         const users = await prisma.user.findMany({
             skip,
@@ -158,6 +171,7 @@ export const getAllUsers = async (req: Request, res: Response) : Promise<void> =
             orderBy: {
                 id: "asc",
             },
+            where,
             select: {
                 id: true,
                 name: true,
@@ -167,7 +181,7 @@ export const getAllUsers = async (req: Request, res: Response) : Promise<void> =
             },
         });
 
-        const total = await prisma.user.count();
+        const total = await prisma.user.count({where});
 
         res.status(200).json({
             data: users,
@@ -347,7 +361,16 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
         }
 
         const deletedUser = await prisma.$transaction(async (tx) => {
-                await tx.software.updateMany({
+                await tx.software_draft.updateMany({
+                    where: {
+                        created_by: userId,
+                    },
+                    data: {
+                        created_by: DELETED_USER_ID,
+                    },
+                });
+
+                await tx.software_draft.updateMany({
                     where: {
                         last_modified_by: userId,
                     },
@@ -377,7 +400,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
                     },
                 });
             });
-            
+
             if(deletedUser){
                 res.status(200).json(deletedUser);
             }else{
@@ -410,7 +433,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
  *                 type: integer
  *               role:
  *                 type: string
- *                 enum: 
+ *                 enum:
  *                   - user
  *                   - moderator
  *                   - administrator
@@ -534,7 +557,7 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             res.sendStatus(403);
             return
         }
-        const id = req.route.path === "/me/history" ? req.session.id : req.params.id; 
+        const id = req.route.path === "/me/history" ? req.session.id : req.params.id;
         const page = Number(req.query.page || 1);
         const limit = Number(req.query.limit || 10);
 
@@ -548,9 +571,22 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
             },
             where:{
                 user: Number(id)
-            },
-            include:{
-                software_history_softwareTosoftware: true,
+            },select: {
+                id: true,
+                timestamp: true,
+                software_history_softwareTosoftware: {
+                    select: {
+                        id: true,
+                        draft: {
+                            select: {
+                                name: true,
+                                logo_path: true,
+                                is_open: true,
+                                short_description:true
+                            }
+                        }
+                    }
+                }
             }
         });
 
@@ -574,3 +610,148 @@ export const getUserHistory = async (req: Request, res: Response) : Promise<void
         res.sendStatus(500);
     }
 }
+
+export const getHistory = async (req: Request, res: Response) : Promise<void> => {
+     try {
+
+        const page = Number(req.query.page || 1);
+        const limit = Number(req.query.limit || 10);
+        const searchedName = String(req.query.searchedName || "").trim();
+
+        const skip = (page - 1) * limit;
+
+        const where : Prisma.historyWhereInput = searchedName ?
+            {user_history_userTouser:
+                {
+                    name: {
+                        contains: searchedName,
+                        mode: "insensitive",
+                    }
+                }
+            }
+            : {};
+
+        where.software_history_softwareTosoftware = {
+            draft: { is_validated:true },
+        }
+
+        const fullHistory = await prisma.history.findMany({
+            where,
+            skip,
+            take: limit,
+            orderBy: {
+                timestamp: "desc",
+            },
+            select: {
+                id: true,
+                timestamp: true,
+                user_history_userTouser:{
+                    select:{
+                        id:true,
+                        name: true,
+                        role: true,
+                        profile_picture_path: true,
+                        score:true,
+                    },
+                },
+                software_history_softwareTosoftware: {
+                    select:{
+                        id:true,
+                        draft: {
+                            select: {
+                                name:true,
+                                logo_path:true,
+                                is_open: true,
+                                short_description: true,
+                            }
+                        }
+                    }
+                }
+            },
+        });
+
+        const total = await prisma.history.count({where});
+
+        const formattedHistory = [];
+
+        for(const entry of fullHistory){
+            const software = entry.software_history_softwareTosoftware;
+            const logoBase64 = await readImage(software.draft.logo_path);
+
+            formattedHistory.push({
+                ...entry,
+                software_history_softwareTosoftware: {
+                ...software,
+                logo: logoBase64,
+                },
+            });
+        }
+
+        res.status(200).json({
+            data: {history: formattedHistory},
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        });
+    } catch (error) {
+        console.error(error);
+        res.sendStatus(500);
+    }
+}
+
+export const deleteHistoryItem = async (req: Request, res: Response) : Promise<void> => {
+	try {
+		const userId = req.session?.id;
+
+		if (!userId) {
+			res.sendStatus(401);
+			return;
+		}
+
+		const historyId = Number(req.params.id);
+
+		const result = await prisma.history.deleteMany({
+			where: {
+				id: historyId,
+				user: userId,
+			},
+		});
+
+		if (result.count === 0) {
+			res.status(404).json({
+				message: "This history entry could not be found.",
+			});
+			return;
+		}
+
+		res.sendStatus(204);
+	} catch (error) {
+		console.error(error);
+		res.sendStatus(500);
+	}
+};
+
+export const clearHistory = async (req: Request, res: Response) : Promise<void> => {
+	try {
+		const userId = req.session?.id;
+
+		if (!userId) {
+			res.sendStatus(401);
+			return;
+		}
+
+		await prisma.history.deleteMany({
+			where: {
+				user: userId,
+			},
+		});
+
+		res.sendStatus(204)
+	} catch (error) {
+		console.error(error);
+		res.sendStatus(500);
+	}
+};

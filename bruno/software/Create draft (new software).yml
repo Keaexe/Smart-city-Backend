@@ -1,18 +1,11 @@
 info:
-  name: Create and replace software
+  name: Create draft (new software)
   type: http
-  seq: 2
+  seq: 1
 
 http:
   method: POST
-  url: http://localhost:3000/API/V1/software?replace=1&validate=true
-  params:
-    - name: replace
-      value: "1"
-      type: query
-    - name: validate
-      value: "true"
-      type: query
+  url: http://localhost:3000/API/V1/software
   body:
     type: multipart-form
     data:

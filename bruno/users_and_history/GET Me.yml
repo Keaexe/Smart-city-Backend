@@ -1,12 +1,13 @@
 info:
-  name: Get all software (first page)
+  name: Me
   type: http
   seq: 3
 
 http:
   method: GET
-  url: http://localhost:3000/API/V1/software/search
-  auth: inherit
+  url: http://localhost:3000/API/V1/user/me
+  auth:
+    type: bearer
 
 settings:
   encodeUrl: true

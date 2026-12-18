@@ -187,3 +187,39 @@ export const validateRole = withValidation(async (req) => {
         await roleValidator.validate(data);
 
 })
+
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     SearchedName:
+ *       name: searchedName
+ *       in: query
+ *       required: false
+ *       allowEmptyValue: true
+ *       description: Case-insensitive username search. Match all usernames containing the {name} paramater.
+ *       schema:
+ *         type: string
+ *         maxLength: 50
+ *         example: jo
+ */
+const userSearchValidator = vine.create(
+  vine.object({
+    searchedName: vine.string().trim().maxLength(NAME_MAX_LENGHT).optional(),
+  }),
+);
+
+export const validateUserSearch = withValidation(async (req) => {
+  await userSearchValidator.validate(req.query);
+});
+
+// Same as userId validator. Worth refactoring or delete later.
+const historyIdValidator = vine.create(
+    vine.object({
+        id: vine.number().withoutDecimals().min(1),
+    })
+);
+
+export const validateHistoryId = withValidation(async (req) => {
+    await historyIdValidator.validate(req.params);
+});

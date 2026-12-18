@@ -1,7 +1,7 @@
 info:
-  name: "Create software "
+  name: Create draft of a software and validate it
   type: http
-  seq: 1
+  seq: 2
 
 http:
   method: POST
@@ -13,6 +13,9 @@ http:
   body:
     type: multipart-form
     data:
+      - name: software
+        type: text
+        value: "1"
       - name: name
         type: text
         value: Cool app

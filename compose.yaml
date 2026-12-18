@@ -4,6 +4,7 @@ services:
     container_name: api
     env_file: .env
     environment:
+      HOST: ${HOST}
       DB_HOST: postgres
       DB_PORT: 5432
       DB_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?schema=public

@@ -1,7 +1,19 @@
 import { Router } from 'express';
 import { admin, moderator } from '../../middleware/authentication/mustBe.ts';
 import { userValidator, paginationValidator } from '../../middleware/validation.ts';
-import { getUserById, addUser, getAllUsers, getMe, updateUser, deleteUser, updateUserRole, getUserHistory } from '../../controller/user.ts';
+import {
+  getUserById,
+  addUser,
+  getAllUsers,
+  getMe,
+  updateUser,
+  deleteUser,
+  updateUserRole,
+  getUserHistory,
+  getHistory,
+  deleteHistoryItem,
+  clearHistory
+} from '../../controller/user.ts';
 import { authJWT } from '../../middleware/identification/jwt.ts';
 
 const router = Router();
@@ -18,6 +30,7 @@ const router = Router();
  *     parameters:
  *       - $ref: "#/components/parameters/Page"
  *       - $ref: "#/components/parameters/Limit"
+ *       - $ref: "#/components/parameters/SearchedName"
  *     responses:
  *       '200':
  *         $ref: "#/components/responses/UserListResponse"
@@ -26,7 +39,7 @@ const router = Router();
  *       '403':
  *         $ref: "#/components/responses/Forbidden"
  */
-router.get("/", authJWT, admin, paginationValidator, getAllUsers);
+router.get("/", authJWT, admin, paginationValidator, userValidator.validateUserSearch, getAllUsers);
 /**
  * @openapi
  * /api/v1/user/me:
@@ -42,7 +55,18 @@ router.get("/", authJWT, admin, paginationValidator, getAllUsers);
  *         $ref: "#/components/responses/Unauthorized"
  */
 router.get("/me", authJWT, getMe);
-router.get("/me/history", authJWT, getUserHistory);
+
+// Pretty sure that an history shouldn't be PACTH/UPDATE
+// History is added through getSoftwareById
+router.get("/history", authJWT, moderator, paginationValidator, userValidator.validateUserSearch, getHistory)
+
+router.get("/me/history", authJWT, paginationValidator, getUserHistory);
+router.delete("/me/history", authJWT, clearHistory);
+// Only a user itself can delete its own history.
+// Note that the history will be anonymous after the deletion of an user, since it is merged with the protected "DELETE" user account.
+router.delete("/me/history/:id",authJWT, userValidator.validateHistoryId, deleteHistoryItem);
+router.get("/:id/history", authJWT, moderator,  userValidator.validateUserId, paginationValidator, getUserHistory);
+
 
 /**
  * @openapi

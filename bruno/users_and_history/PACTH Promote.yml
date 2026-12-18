@@ -1,0 +1,23 @@
+info:
+  name: Promote
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: http://localhost:3000/API/V1/user/3/role
+  body:
+    type: json
+    data: |-
+      {
+        "role":"moderator"
+      }
+  auth:
+    type: bearer
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

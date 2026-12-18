@@ -1,0 +1,13 @@
+Existing users for dev env :
+
+User :
+username: user
+password: password
+
+Moderator :
+username: moderator
+password: password
+
+Admin :
+username: admin
+password: password

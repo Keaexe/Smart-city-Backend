@@ -4,7 +4,7 @@ import { type Prisma } from "../generated/prisma/client.js";
 
 // Constante qui demande a Prisma de ne renvoyer, pour chaque logiciel d'un lien, attribut demandé rien autre
 const softwareInfo = {
-    select: { id: true, name: true, short_description: true, is_validated: true, is_current: true }
+    select: { id: true, draft: { select: { name: true, short_description: true, is_validated: true } } }
 };
 
 // GET /alternative : liste paginée des alternatives publique
@@ -13,7 +13,6 @@ export async function getAllAlternatives(req: Request, res: Response) {
     try {
         const limit = Number(req.query.limit || 10);
         const page = Number(req.query.page || 1);
-        const onlyCurrent = req.query.only_current !== "false";
 
         const where: Prisma.alternativeWhereInput = {};
         if (req.query.closed_soft !== undefined) {
@@ -24,12 +23,6 @@ export async function getAllAlternatives(req: Request, res: Response) {
             }
             where.closed_soft = closedSoft;
         }
-        // retire de la liste, les liens qui touchent un logiciel pas encore validé ou une ancienne version
-        if (onlyCurrent) {
-            where.software_alternative_closed_softTosoftware = { is_current: true };
-            where.software_alternative_alternativeTosoftware = { is_current: true };
-        }
-
         const alternatives = await prisma.alternative.findMany({
             skip: (page - 1) * limit,
             take: limit,
@@ -116,9 +109,14 @@ export async function updateAlternative(req: Request, res: Response) {
         }
 
         // on garde ancienne valeur de ce qui n'a pas ete envoye
-        const closed_soft = body.closed_soft ?? current.closed_soft;
-        const alternative = body.alternative ?? current.alternative;
-
+        let closed_soft = current.closed_soft;
+        let alternative = current.alternative;
+        if (body.closed_soft !== undefined) {
+            closed_soft = body.closed_soft;
+        }
+        if (body.alternative !== undefined) {
+            alternative = body.alternative;
+        }
         const error = await checkLink(closed_soft, alternative); // verifie avec checkLink
         if (error) {
             res.status(400).send(error);
@@ -158,16 +156,16 @@ export async function deleteAlternative(req: Request, res: Response) {
 // elle charge les deux logiciels et renvoei msg erreur s'il manque un des deux.
 // ex: si le 1 n'est pas payant ou si le 2 n'est pas open source => ne renvoie rien.
 async function checkLink(closed_soft: number, alternative: number) {
-    const closed = await prisma.software.findUnique({ where: { id: closed_soft } });
-    const open = await prisma.software.findUnique({ where: { id: alternative } });
+    const closed = await prisma.software.findUnique({ where: { id: closed_soft }, include: { draft: true } });
+    const open = await prisma.software.findUnique({ where: { id: alternative }, include: { draft: true } });
 
     if (!closed || !open) {
         return "Software not found";
     }
-    if (closed.is_open) {
+    if (closed.draft.is_open) {
         return "closed_soft must be a closed-source software";
     }
-    if (!open.is_open) {
+    if (!open.draft.is_open) {
         return "alternative must be an open-source software";
     }
 }

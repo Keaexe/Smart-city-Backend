@@ -1,5 +1,5 @@
 info:
-  name: Get all software by page
+  name: Search current software by page
   type: http
   seq: 5
 
