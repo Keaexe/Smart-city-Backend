@@ -105,19 +105,33 @@ export const getMyReviews = async (req: Request, res: Response): Promise<void> =
     }
 };
 
+// Liste du back-office avec recherche par nom de logiciel
+// Les avis les plus signalés (report_count) apparaissent en premier.
 export const getAllReviews = async (req: Request, res: Response): Promise<void> => {
     try {
         const page = Number(req.query.page || 1);
         const limit = Number(req.query.limit || 10);
         const skip = (page - 1) * limit;
+        
+        const searchedName =
+            typeof req.query.searchedName === "string" ? req.query.searchedName.trim() : "";
+        const where: Prisma.reviewWhereInput = {};
+        
+        if (searchedName !== "") {
+            where.software_review_softwareTosoftware = {
+                name: { contains: searchedName, mode: "insensitive" },
+            };
+        }
 
         const reviews = await prisma.review.findMany({
             skip,
             take: limit,
-            orderBy: { id: "asc" },
+            orderBy: [{ report_count: "desc" }, { id: "asc" }],
+            where,
             include: reviewInclude,
         });
-        const total = await prisma.review.count();
+        
+        const total = await prisma.review.count({ where });
 
         res.status(200).json({
             data: reviews,
