@@ -1,7 +1,19 @@
 import { Router } from 'express';
 import { admin, moderator } from '../../middleware/authentication/mustBe.ts';
 import { userValidator, paginationValidator } from '../../middleware/validation.ts';
-import { getUserById, addUser, getAllUsers, getMe, updateUser, deleteUser, updateUserRole, getUserHistory, getHistory, addHistory, deleteHistoryItem, clearHistory } from '../../controller/user.ts';
+import {
+  getUserById,
+  addUser,
+  getAllUsers,
+  getMe,
+  updateUser,
+  deleteUser,
+  updateUserRole,
+  getUserHistory,
+  getHistory,
+  deleteHistoryItem,
+  clearHistory
+} from '../../controller/user.ts';
 import { authJWT } from '../../middleware/identification/jwt.ts';
 
 const router = Router();
@@ -45,8 +57,8 @@ router.get("/", authJWT, admin, paginationValidator, userValidator.validateUserS
 router.get("/me", authJWT, getMe);
 
 // Pretty sure that an history shouldn't be PACTH/UPDATE
+// History is added through getSoftwareById
 router.get("/history", authJWT, moderator, paginationValidator, userValidator.validateUserSearch, getHistory)
-router.post("/history", authJWT, addHistory);
 
 router.get("/me/history", authJWT, paginationValidator, getUserHistory);
 router.delete("/me/history", authJWT, clearHistory);

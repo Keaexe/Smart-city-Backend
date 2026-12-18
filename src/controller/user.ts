@@ -685,50 +685,6 @@ export const getHistory = async (req: Request, res: Response) : Promise<void> =>
     }
 }
 
-export const addHistory = async (req: Request, res: Response) : Promise<void> => {
-	try {
-		const userId = req.session?.id;
-
-		if (!userId) {
-			res.sendStatus(401);
-			return;
-		}
-
-		const { softwareId } = req.body;
-
-		const software = await prisma.software.findFirst({
-			where: {
-				id: softwareId,
-				is_current: true,
-				is_validated: true,
-			},
-			select: {
-				id: true,
-			},
-		});
-
-		if (!software) {
-			res.status(404).json({
-				message: "This software is not available.",
-			});
-			return;
-		}
-
-		const history = await prisma.history.create({
-			data: {
-				user: userId,
-				software: software.id,
-				timestamp: new Date(),
-			},
-		});
-
-		res.status(201).json(history);
-	} catch (error) {
-		console.error(error);
-		res.sendStatus(500);
-	}
-};
-
 export const deleteHistoryItem = async (req: Request, res: Response) : Promise<void> => {
 	try {
 		const userId = req.session?.id;
