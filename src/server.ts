@@ -13,8 +13,10 @@ const app: Express = express();
 app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use("/logs", logger);
 app.use(express.json());
-app.use(router);
 
 app.use("/images", express.static("images"));
+app.use(router);
+
+
 
 app.listen(Number(PORT), HOST, () => { console.log(`Listening on http://${HOST}:${PORT}/`) });
